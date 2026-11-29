@@ -1,4 +1,4 @@
-import { groupWindowsByDay, memberCountLabel } from '../groups';
+import { filterGroups, groupWindowsByDay, memberCountLabel } from '../groups';
 
 it('memberCountLabel singulariza', () => {
   expect(memberCountLabel(1)).toBe('1 miembro');
@@ -14,4 +14,15 @@ it('groupWindowsByDay agrupa conservando el orden del servidor', () => {
   // Mismo día de la semana en semanas distintas: grupos separados.
   expect(groupWindowsByDay([w(3, '08:00'), w(3, '08:00', '2026-11-25')]).map((d) => d.date)).toEqual(['2026-11-18', '2026-11-25']);
   expect(groupWindowsByDay([])).toEqual([]);
+});
+
+it('filterGroups busca en nombre y descripción, sin distinguir mayúsculas ni tildes', () => {
+  const g = (id: string, name: string, description = '') => ({ id, name, description, memberCount: 2, availabilityThreshold: 80 });
+  const groups = [g('1', 'Proyecto Integrador', 'Curso de móviles'), g('2', 'Fútbol de los jueves'), g('3', 'Estudio', 'Cálculo II')];
+  expect(filterGroups(groups, 'proy').map((x) => x.id)).toEqual(['1']);
+  expect(filterGroups(groups, 'FUTBOL').map((x) => x.id)).toEqual(['2']);
+  expect(filterGroups(groups, 'calculo').map((x) => x.id)).toEqual(['3']);
+  expect(filterGroups(groups, 'moviles').map((x) => x.id)).toEqual(['1']);
+  expect(filterGroups(groups, '   ')).toEqual(groups);
+  expect(filterGroups(groups, 'nada')).toEqual([]);
 });

@@ -1,6 +1,6 @@
 import type { AdminUserSummary } from '@hueckoapp/shared';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar, Badge, EmptyState, HueckoCard, LoadState } from '../../../components';
 import { useAdminUsers } from '../../../hooks/useAdminLists';
@@ -40,45 +40,61 @@ export function UsersTab({ onOpen }: { onOpen: (user: AdminUserSummary) => void 
   useRefreshErrorToast(list.error, list.loaded, list.failedLoads);
   const [text, setText] = useState('');
 
+  const showList = list.loaded && list.items.length > 0;
+
   return (
-    <ScrollView
+    <FlatList
+      testID="users-list"
       style={styles.scroll}
       contentContainerStyle={styles.content}
+      data={showList ? list.items : []}
+      keyExtractor={(user) => user.id}
+      renderItem={({ item }) => <UserRow user={item} onPress={() => onOpen(item)} />}
+      ItemSeparatorComponent={Separator}
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={() => void list.reload()} colors={[colors.primary]} />}
-    >
-      <SearchRow
-        value={text}
-        onChangeText={setText}
-        onSearch={() => list.applySearch(text)}
-        placeholder="Nombre o correo"
-        accessibilityLabel="Buscar usuarios"
-      />
-      <LoadState loading={list.loading} error={list.error} hasData={list.loaded} onRetry={() => void list.reload()}>
-        {list.items.length === 0 ? (
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <SearchRow
+            value={text}
+            onChangeText={setText}
+            onSearch={() => list.applySearch(text)}
+            placeholder="Nombre o correo"
+            accessibilityLabel="Buscar usuarios"
+          />
+          {showList ? (
+            <Text style={[typography.labelMedium, { color: colors.onSurfaceVariant }]}>{countLabel(list.total, 'cuenta', 'cuentas')}</Text>
+          ) : null}
+        </View>
+      }
+      ListEmptyComponent={
+        <LoadState loading={list.loading} error={list.error} hasData={list.loaded} onRetry={() => void list.reload()}>
           <EmptyState
             icon="person-search"
             title="Sin resultados"
             description={list.search ? `Ninguna cuenta coincide con «${list.search}».` : 'Todavía no hay cuentas.'}
           />
-        ) : (
-          <View style={styles.list}>
-            <Text style={[typography.labelMedium, { color: colors.onSurfaceVariant }]}>{countLabel(list.total, 'cuenta', 'cuentas')}</Text>
-            {list.items.map((user) => (
-              <UserRow key={user.id} user={user} onPress={() => onOpen(user)} />
-            ))}
+        </LoadState>
+      }
+      ListFooterComponent={
+        list.loaded ? (
+          <View style={styles.footer}>
+            <Pager page={list.page} pageCount={list.pageCount} hasPrev={list.hasPrev} hasNext={list.hasNext} onPrev={list.prevPage} onNext={list.nextPage} />
           </View>
-        )}
-        <Pager page={list.page} pageCount={list.pageCount} hasPrev={list.hasPrev} hasNext={list.hasNext} onPrev={list.prevPage} onNext={list.nextPage} />
-      </LoadState>
-    </ScrollView>
+        ) : null
+      }
+    />
   );
 }
 
+const Separator = () => <View style={styles.separator} />;
+
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.surface },
-  content: { padding: 16, gap: 12 },
-  list: { gap: 8 },
+  content: { padding: 16 },
+  header: { gap: 12, marginBottom: 12 },
+  separator: { height: 8 },
+  footer: { marginTop: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },
   badges: { gap: 4, alignItems: 'flex-end' },
