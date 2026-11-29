@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { addDays, instant, isoDay, isRealDate, mondayOf, today, validWeeks } from '../src/common/zone';
+import { addDays, defaultWeek, instant, isoDay, isRealDate, mondayOf, today, validWeeks } from '../src/common/zone';
 
 describe('zona fija de Lima', () => {
   it('today usa Lima, no UTC', () => {
@@ -29,6 +29,17 @@ describe('zona fija de Lima', () => {
     expect(validWeeks(new Date('2026-11-16T04:30:00Z'))).toEqual([
       '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30',
     ]);
+  });
+
+  it('defaultWeek: la semana de hoy, salvo en domingo (solo queda hoy) que es la próxima', () => {
+    // Jueves 19/11 en Lima → semana del 16.
+    expect(defaultWeek(new Date('2026-11-19T15:00:00Z'))).toBe('2026-11-16');
+    // Domingo 15/11 en Lima (23:30) → próxima semana, la del 16.
+    expect(defaultWeek(new Date('2026-11-16T04:30:00Z'))).toBe('2026-11-16');
+    // Domingo 15/11 a las 09:00 en Lima → también la próxima.
+    expect(defaultWeek(new Date('2026-11-15T14:00:00Z'))).toBe('2026-11-16');
+    // Siempre es una semana válida.
+    expect(validWeeks(new Date('2026-11-15T14:00:00Z'))).toContain(defaultWeek(new Date('2026-11-15T14:00:00Z')));
   });
 
   it('isRealDate rechaza fechas que no existen', () => {

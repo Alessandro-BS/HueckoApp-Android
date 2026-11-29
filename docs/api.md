@@ -282,7 +282,7 @@ Salir del grupo. `204`. Si sale el último `ORGANIZER` y quedan miembros, pasa a
 
 ### `GET /groups/:id/availability`
 Cruce de horarios de todos los miembros **en una semana concreta**, calculado en el servidor con el umbral del grupo (mismo algoritmo que `AvailabilityMatcher.kt`, aplicado día a día).
-Query `?week=YYYY-MM-DD` (opcional): cualquier día se normaliza a su lunes; por defecto, la semana actual (zona America/Lima). Solo valen esta semana y las 3 siguientes: otra → `400 VALIDATION_ERROR` («Elige una semana entre esta y las próximas 3»).
+Query `?week=YYYY-MM-DD` (opcional): cualquier día se normaliza a su lunes; por defecto, la semana actual (zona America/Lima), salvo en domingo, que es la próxima (de la actual solo queda hoy). Solo valen esta semana y las 3 siguientes: otra → `400 VALIDATION_ERROR` («Elige una semana entre esta y las próximas 3»).
 `200 MatchWindow[]`, cada una con su `date` (`YYYY-MM-DD`), ordenadas por fecha y hora · `400 VALIDATION_ERROR` · `403 NOT_A_MEMBER` · `404 GROUP_NOT_FOUND`.
 
 Reglas:
@@ -320,7 +320,7 @@ Cuerpo = `ProposalInput` de `shared`. Reglas:
   - su inicio (`date` + `startTime` en Lima) posterior a ahora («La franja ya empezó»): p. ej. el lunes de esta semana estando a jueves se rechaza;
   - sin repetidas («Hay franjas repetidas») ni solapadas el mismo día («Hay franjas que se solapan el mismo día»; una que acaba justo cuando empieza otra no se solapa).
   El `availabilityPercentage` lo calcula el servidor (ver `POST /proposals/:id/windows`), con los bloques recurrentes de ese día de la semana y los puntuales de esa fecha.
-- `week` opcional (`YYYY-MM-DD`; cualquier día se normaliza a su lunes; por defecto, la semana actual): **solo se usa si `windows` viene vacío u omitido**, y entonces solo valen esta semana y las 3 siguientes (`400` «Elige una semana entre esta y las próximas 3»). Con `windows` se ignora.
+- `week` opcional (`YYYY-MM-DD`; cualquier día se normaliza a su lunes; por defecto, la semana actual, o la próxima en domingo): **solo se usa si `windows` viene vacío u omitido**, y entonces solo valen esta semana y las 3 siguientes (`400` «Elige una semana entre esta y las próximas 3»). Con `windows` se ignora.
 - Si `windows` viene vacío u omitido, el servidor propone **las 3 mejores franjas** de `/availability?week=` que empiezan después del `votingDeadline` (así tampoco entran las que ya empezaron): mayor `availabilityPercentage`, luego mayor duración, luego fecha y hora más tempranas. Si salen menos de 2 (también porque el plazo deja fuera las demás), **no se crea** y responde `409 NO_COMMON_WINDOWS` («El grupo no tiene huecos en común esta semana: elige las franjas a mano.»).
 - `multipleVotes` opcional (booleano, por defecto `true`; otro tipo → `400`): con `true` cada persona puede votar **varias** franjas; con `false`, una sola (votar otra mueve el voto). Se guarda en la propuesta y no cambia al replantear.
 - Nace `PROPUESTO`, con `createdAt` = ahora, sin votos ni incidencias, y con `autoClosed: false`.

@@ -16,7 +16,7 @@ import { today } from '../../utils/clock';
 import { deadlineAfterFirstWindow, DEADLINE_AFTER_WINDOW, MAX_WINDOWS, MIN_WINDOWS } from '../../utils/planWindows';
 import { windowLabel } from '../../utils/proposals';
 import { showToast } from '../../utils/toast';
-import { weekOptions } from '../../utils/zone';
+import { defaultWeek } from '../../utils/zone';
 import { AiDraftCard } from './AiDraftCard';
 import { PlacePickerModal, type PickedPlace } from './PlacePickerModal';
 import { WindowEditor } from './WindowEditor';
@@ -30,7 +30,7 @@ function FieldLabel({ children }: { children: string }) {
 export function CreateProposalScreen({ navigation, route }: AppStackScreen<'CreateProposal'>) {
   const { groupId, groupName, prefill } = route.params;
   const [now] = useState(today);
-  const [week, setWeek] = useState(() => weekOptions(now)[0].week);
+  const [week, setWeek] = useState(() => defaultWeek(now));
   const [title, setTitle] = useState(prefill?.title ?? '');
   const [placeName, setPlaceName] = useState(prefill?.placeName ?? '');
   const [coords, setCoords] = useState<Coords | null>(null);
