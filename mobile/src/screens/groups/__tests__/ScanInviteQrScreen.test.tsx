@@ -1,20 +1,24 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useCameraPermissions } from 'expo-camera';
-import { Linking } from 'react-native';
+import { act } from '@testing-library/react-native';
+import { AppState, Linking } from 'react-native';
 
 import { ApiError } from '../../../api/client';
 import * as groupsApi from '../../../api/groups';
+import { pingServer } from '../../../api/proximity';
 import { withQueryClient } from '../../../testing/queryClient';
 import { showToast } from '../../../utils/toast';
 import { ScanInviteQrScreen } from '../ScanInviteQrScreen';
 
 jest.mock('../../../api/groups');
+jest.mock('../../../api/proximity', () => ({ pingServer: jest.fn() }));
 jest.mock('../../../utils/toast', () => ({ showToast: jest.fn() }));
 
 const mocked = groupsApi as jest.Mocked<typeof groupsApi>;
 const navigation = { replace: jest.fn(), goBack: jest.fn() } as any;
 const request = jest.fn();
-const setPermission = (permission: object | null) => jest.mocked(useCameraPermissions).mockReturnValue([permission as any, request, jest.fn()]);
+const getPermission = jest.fn();
+const setPermission = (permission: object | null) => jest.mocked(useCameraPermissions).mockReturnValue([permission as any, request, getPermission]);
 const renderScreen = () => render(<ScanInviteQrScreen navigation={navigation} route={{ key: 'k', name: 'ScanInviteQr' } as any} />, withQueryClient());
 const scan = (data: string) => fireEvent(screen.getByTestId('camera'), 'barcodeScanned', { type: 'qr', data });
 
@@ -73,4 +77,39 @@ it('si el servidor rechaza el código, muestra el error y deja volver a escanear
   expect(await screen.findByText('No existe un grupo con ese código.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Escanear otra vez'));
   expect(screen.getByTestId('camera')).toBeTruthy();
+});
+
+it('despierta al servidor al abrir el escáner', async () => {
+  await renderScreen();
+  expect(pingServer).toHaveBeenCalled();
+});
+
+it('al volver de Ajustes vuelve a leer el permiso', async () => {
+  setPermission({ granted: false, canAskAgain: false, status: 'denied' });
+  const listeners: ((state: string) => void)[] = [];
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+    listeners.push(listener as (state: string) => void);
+    return { remove: jest.fn() } as any;
+  });
+  await renderScreen();
+  await act(async () => listeners.forEach((l) => l('active')));
+  expect(getPermission).toHaveBeenCalled();
+});
+
+it('si ya era miembro (p. ej. la respuesta se perdió y escaneó otra vez), lo dice y lleva a Mis grupos', async () => {
+  mocked.joinGroup.mockRejectedValue(new ApiError(409, 'ALREADY_MEMBER', 'Ya perteneces a este grupo.'));
+  await renderScreen();
+  await scan('PROY2026');
+  expect(await screen.findByText('Ya perteneces a este grupo.')).toBeTruthy();
+  expect(screen.queryByText('Escanear otra vez')).toBeNull();
+  await fireEvent.press(screen.getByText('Ir a Mis grupos'));
+  expect(navigation.goBack).toHaveBeenCalled();
+});
+
+it('abre el grupo aunque falle la recarga de Mis grupos (no la espera)', async () => {
+  mocked.joinGroup.mockResolvedValue({ id: 'g1', name: 'Estudio', description: '', memberCount: 2, availabilityThreshold: 80, inviteCode: 'PROY2026', members: [] });
+  mocked.listGroups.mockReturnValue(new Promise(() => undefined)); // la recarga no termina nunca
+  await renderScreen();
+  await scan('PROY2026');
+  await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('GroupDetail', { groupId: 'g1', name: 'Estudio' }));
 });

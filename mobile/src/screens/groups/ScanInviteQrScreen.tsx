@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
-import { useRef, useState } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, Linking, StyleSheet, Text, View } from 'react-native';
 
-import { errorMessage } from '../../api/client';
+import { ApiError, errorMessage } from '../../api/client';
 import { joinGroup } from '../../api/groups';
+import { pingServer } from '../../api/proximity';
 import { queryKeys } from '../../api/queryClient';
 import { EmptyState, ErrorBanner, PrimaryButton, SecondaryButton } from '../../components';
 import type { AppStackScreen } from '../../navigation/types';
@@ -12,15 +13,33 @@ import { colors, typography } from '../../theme';
 import { parseInviteQr } from '../../utils/inviteQr';
 import { showToast } from '../../utils/toast';
 
-type Phase = { kind: 'scanning'; hint: string | null } | { kind: 'joining' } | { kind: 'error'; message: string };
+type Phase =
+  | { kind: 'scanning'; hint: string | null }
+  | { kind: 'joining' }
+  | { kind: 'error'; message: string }
+  // Ya era miembro (p. ej. se unió pero la respuesta se perdió y escaneó otra vez): no es un error que reintentar.
+  | { kind: 'member'; message: string };
 
 // «Escanear QR»: se apunta al QR que muestra un miembro (detalle del grupo → «QR») y se entra al grupo directamente.
 export function ScanInviteQrScreen({ navigation }: AppStackScreen<'ScanInviteQr'>) {
   const client = useQueryClient();
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [phase, setPhase] = useState<Phase>({ kind: 'scanning', hint: null });
   // La cámara avisa muchas veces por segundo mientras ve el QR: solo vale la primera lectura válida.
   const busy = useRef(false);
+
+  // Despierta al servidor (Render duerme) mientras se apunta al QR, como «Acercar celular».
+  useEffect(() => {
+    void pingServer();
+  }, []);
+
+  // Al volver de Ajustes con el permiso concedido, se vuelve a leer: el hook no se entera solo.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void getPermission();
+    });
+    return () => subscription.remove();
+  }, [getPermission]);
 
   const onScanned = async ({ data }: BarcodeScanningResult) => {
     if (busy.current) return;
@@ -33,11 +52,17 @@ export function ScanInviteQrScreen({ navigation }: AppStackScreen<'ScanInviteQr'
     setPhase({ kind: 'joining' });
     try {
       const group = await joinGroup(code);
-      await client.invalidateQueries({ queryKey: queryKeys.groups });
+      // Sin esperar: si la recarga de «Mis grupos» falla, el grupo se abre igual (ya es miembro).
+      void client.invalidateQueries({ queryKey: queryKeys.groups });
       showToast(`Te uniste a «${group.name}».`);
       navigation.replace('GroupDetail', { groupId: group.id, name: group.name });
     } catch (error) {
-      setPhase({ kind: 'error', message: errorMessage(error) });
+      if (error instanceof ApiError && error.code === 'ALREADY_MEMBER') {
+        void client.invalidateQueries({ queryKey: queryKeys.groups });
+        setPhase({ kind: 'member', message: errorMessage(error) });
+      } else {
+        setPhase({ kind: 'error', message: errorMessage(error) });
+      }
     }
   };
 
@@ -61,6 +86,15 @@ export function ScanInviteQrScreen({ navigation }: AppStackScreen<'ScanInviteQr'
         ) : (
           <SecondaryButton title="Abrir ajustes" icon="settings" onPress={() => void Linking.openSettings()} />
         )}
+      </View>
+    );
+  }
+
+  if (phase.kind === 'member') {
+    return (
+      <View style={styles.centered}>
+        <EmptyState icon="groups" title={phase.message} description="Lo encontrarás en «Mis grupos»." />
+        <PrimaryButton title="Ir a Mis grupos" icon="groups" onPress={() => navigation.goBack()} />
       </View>
     );
   }
