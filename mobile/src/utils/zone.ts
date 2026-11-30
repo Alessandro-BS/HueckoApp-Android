@@ -40,6 +40,15 @@ export const weekOptions = (now: Date): { week: string; label: string }[] => {
   return WEEK_LABELS.slice(0, WEEKS_AHEAD).map((label, i) => ({ week: addDays(monday, i * 7), label }));
 };
 
+/**
+ * La semana elegida al abrir una pantalla: la de hoy, salvo en domingo, cuando de la semana solo queda hoy (sin huecos
+ * para planear) y se pasa a «Próxima semana». Igual que defaultWeek del backend; siempre es una de weekOptions.
+ */
+export const defaultWeek = (now: Date): string => {
+  const date = limaToday(now);
+  return isoDay(date) === 7 ? addDays(mondayOf(date), 7) : mondayOf(date);
+};
+
 /** La fecha del día ISO `dayOfWeek` (1 = lunes) de la semana que empieza el lunes `week`. */
 export const dateFor = (week: string, dayOfWeek: number): string => addDays(week, dayOfWeek - 1);
 

@@ -1,7 +1,7 @@
 import type { Group, MatchWindow } from '@hueckoapp/shared';
 
 import { groupWeekWindows, parseWeek } from '../availability/group-availability';
-import { addDays, APP_TIME_ZONE, instant, isoDay, today } from '../common/zone';
+import { addDays, APP_TIME_ZONE, instant, isoDay, mondayOf, today } from '../common/zone';
 import { bestWindows } from '../proposals/rules';
 import type { timeBlocksRepository } from '../schedule/time-blocks.repository';
 import { TIME_REGEX } from '../schedule/time-blocks.schemas';
@@ -38,7 +38,7 @@ export const windowLabel = (w: { date: string; startTime: string; endTime: strin
  * groupWeekWindows ya descarta los que empezaron; el resultado se limita a MAX_AI_WINDOWS para el prompt.
  */
 export async function candidateWindows(group: Group, blocks: TimeBlocksRepository, week: string | undefined, now: Date): Promise<MatchWindow[]> {
-  const current = parseWeek(undefined, now);
+  const current = mondayOf(today(now));
   const weeks = week ? [parseWeek(week, now)] : [current, addDays(current, 7)];
   const windows: MatchWindow[] = [];
   for (const w of weeks) windows.push(...(await groupWeekWindows(group, blocks, w, now)));

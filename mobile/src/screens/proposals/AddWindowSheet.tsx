@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { BottomSheet, ErrorBanner, WeekSelector } from '../../components';
 import { useAction } from '../../hooks/useAction';
 import { today } from '../../utils/clock';
-import { weekOptions } from '../../utils/zone';
+import { defaultWeek, weekOptions } from '../../utils/zone';
 import { WindowEditor } from './WindowEditor';
 
 type Props = {
@@ -23,9 +23,10 @@ type Props = {
 export function AddWindowSheet({ votingDeadline, now: nowProp, existing, onAdd, onDone, onDismiss }: Props) {
   const now = nowProp ?? today();
   const deadline = new Date(votingDeadline);
-  // Se abre en la semana del cierre (las franjas nuevas van después); si no es una semana válida, en la primera.
+  // Se abre en la semana del cierre (las franjas nuevas van después), o en la siguiente si cierra en domingo (como
+  // defaultWeek); si no es una semana válida, en la primera.
   const weeks = weekOptions(now).map((o) => o.week);
-  const deadlineWeek = Number.isNaN(deadline.getTime()) ? null : weekOptions(deadline)[0].week;
+  const deadlineWeek = Number.isNaN(deadline.getTime()) ? null : defaultWeek(deadline);
   const [week, setWeek] = useState(deadlineWeek && weeks.includes(deadlineWeek) ? deadlineWeek : weeks[0]);
   const action = useAction(onAdd);
   const submit = async (window: TimeWindowInput) => {

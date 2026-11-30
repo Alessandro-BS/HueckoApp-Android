@@ -1,7 +1,7 @@
 import type { Group, MatchWindow, TimeBlock } from '@hueckoapp/shared';
 import { z } from 'zod';
 
-import { addDays, instant, isoDay, isRealDate, mondayOf, today, validWeeks } from '../common/zone';
+import { addDays, defaultWeek, instant, isoDay, isRealDate, mondayOf, validWeeks } from '../common/zone';
 import type { timeBlocksRepository } from '../schedule/time-blocks.repository';
 import { endHour, startHour, windowsFor, type MatcherGroup } from './matcher';
 
@@ -51,7 +51,7 @@ export function weekAvailability(group: MatcherGroup, blocks: readonly TimeBlock
 
 const WEEK_MESSAGE = 'Elige una semana entre esta y las próximas 3';
 
-/** `week` (`YYYY-MM-DD`): por defecto la semana actual; cualquier día se normaliza a su lunes; solo las 4 semanas válidas. */
+/** `week` (`YYYY-MM-DD`): por defecto defaultWeek (la actual; en domingo, la próxima); cualquier día se normaliza a su lunes; solo las 4 semanas válidas. */
 export const weekSchema = (now: Date) =>
   z
     .string({ error: WEEK_MESSAGE })
@@ -60,7 +60,7 @@ export const weekSchema = (now: Date) =>
     .transform(mondayOf)
     .refine((monday) => validWeeks(now).includes(monday), WEEK_MESSAGE)
     .optional()
-    .default(() => mondayOf(today(now)));
+    .default(() => defaultWeek(now));
 
 /** `?week=YYYY-MM-DD` de GET /groups/:id/availability (ver weekSchema). */
 export const parseWeek = (value: unknown, now: Date): string => weekSchema(now).parse(value);
