@@ -7,7 +7,7 @@
 *Cruza los horarios del grupo, propone planes con IA, vota, confirma y resuelve imprevistos, todo desde el celular.*
 
 [![CI](https://github.com/Alessandro-BS/HueckoApp-Android/actions/workflows/ci.yml/badge.svg)](https://github.com/Alessandro-BS/HueckoApp-Android/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-3.0.0-6750A4)
+![Versión](https://img.shields.io/badge/versión-3.1.0-6750A4)
 ![Expo](https://img.shields.io/badge/Expo-SDK%2057-000020?logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React%20Native-0.86-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
@@ -16,7 +16,7 @@
 ![Gemini](https://img.shields.io/badge/IA-Google%20Gemini-8E75B2?logo=googlegemini&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-1848%20%E2%9C%94-2EA44F)
 
-[📲 Probar la v3.0.0](#-probar-la-v300-paso-a-paso) ·
+[📲 Probar la v3.1.0](#-probar-la-v310-paso-a-paso) ·
 [🎓 Requisitos del curso](#-requisitos-del-curso) ·
 [🚀 Instalación desde el código](#-instalación-paso-a-paso) ·
 [🧭 Cómo se usa](#-cómo-se-usa) ·
@@ -60,7 +60,7 @@ flowchart LR
 
 ## 🎓 Requisitos del curso
 
-Cada requisito, para qué lo usa la app, dónde está en el código y **cómo mostrarlo en vivo**. Las demostraciones de la tercera entrega se hacen con el **APK** (ver [📲 Probar la v3.0.0](#-probar-la-v300-paso-a-paso)).
+Cada requisito, para qué lo usa la app, dónde está en el código y **cómo mostrarlo en vivo**. Las demostraciones de la tercera entrega se hacen con el **APK** (ver [📲 Probar la v3.1.0](#-probar-la-v310-paso-a-paso)).
 
 ### 🎓 Tercera entrega (v3.0.0)
 
@@ -133,6 +133,16 @@ El sensor de proximidad detecta que hay algo a ~5 cm de la pantalla, pero no **q
 
 ---
 
+## 🆕 Novedades de la v3.1.0
+
+| | Cambio |
+|---|---|
+| 🔳 | **Unirse escaneando un QR**: el grupo muestra su código como QR y «Mis grupos → Escanear QR» lo lee con la cámara |
+| 📋 | **«Mis grupos»** con FlatList y buscador al instante; el inicio de sesión muestra el logo con `Image` |
+| 🛡️ | **Administración** con filtros en Usuarios y Registro, y un **Resumen** con avisos |
+| 🎨 | **Icono propio** de HueckoApp (antes salía el de Expo) |
+| 📅 | En **domingo** se planea la semana siguiente (antes no había huecos) |
+
 ## 🆕 Novedades de la v3.0.0
 
 | | Cambio |
@@ -150,7 +160,7 @@ Todos los cambios, en el [📝 CHANGELOG](CHANGELOG.md).
 
 ---
 
-## 📲 Probar la v3.0.0 paso a paso
+## 📲 Probar la v3.1.0 paso a paso
 
 Hay tres formas de probar HueckoApp. **Para revisar la entrega, usa la A**: es la app real, con todas las funciones y sin instalar nada en la PC.
 
@@ -173,7 +183,7 @@ Hay tres formas de probar HueckoApp. **Para revisar la entrega, usa la A**: es l
 
 **1️⃣ Descargar el APK**
 
-En el celular, abre [**Releases → v3.0.0**](https://github.com/Alessandro-BS/HueckoApp-Android/releases/latest) y descarga el archivo `.apk` de la sección *Assets*.
+En el celular, abre [**Releases → v3.1.0**](https://github.com/Alessandro-BS/HueckoApp-Android/releases/latest) y descarga el archivo `.apk` de la sección *Assets*.
 
 > 💡 El APK no viene de Play Store porque es un proyecto de curso: se distribuye directo, como archivo.
 
@@ -182,7 +192,7 @@ En el celular, abre [**Releases → v3.0.0**](https://github.com/Alessandro-BS/H
 1. Abre el archivo descargado (desde la notificación de descarga o la app *Archivos*).
 2. Android pedirá permitir **«Instalar apps desconocidas»** para el navegador o la app de archivos: actívalo. Es el permiso que Android exige para cualquier app que no venga de Play Store.
 3. Si **Play Protect** muestra «App no verificada», toca **Más detalles → Instalar de todas formas**. Lo avisa porque la app no está publicada en la tienda, no porque haya encontrado un problema.
-4. Si ya tenías una versión anterior de HueckoApp, **desinstálala primero**: la v3.0.0 cambió la forma de iniciar sesión y la anterior ya no sirve con el servidor nuevo.
+4. Si tenías la **v3.0.0**, la v3.1.0 se instala encima (no hace falta desinstalar). Si tenías una versión **anterior a la v3.0.0**, desinstálala primero: la v3.0.0 cambió la forma de iniciar sesión y esas versiones ya no sirven con el servidor nuevo.
 
 **3️⃣ Primer arranque: el servidor despierta**
 
@@ -622,7 +632,7 @@ Dentro de `mobile/`: `npx expo install <paquete>` para agregar librerías compat
 | 🟦 Error de Google al elegir la cuenta | El APK no está firmado con el keystore de EAS (su SHA-1 no está registrado en Google Cloud) | Instala el APK de Releases o un build de EAS, no uno compilado en local |
 | 🔔 No llegan las notificaciones | Permiso denegado, Expo Go, o el interruptor de Perfil apagado | Usa el APK; en **Perfil** activa **Notificaciones en este celular** y revisa el permiso en los ajustes de Android |
 | 📡 «Unirse acercando» no une | Los celulares se movían, no se juntaron a la vez, o hay varias parejas cerca | Junta las pantallas (el sensor está arriba, junto al auricular) y quédense quietos 1–2 s; si sigue fallando, usa el código |
-| ❌ El APK anterior no puede registrar cuentas | La v3.0.0 cambió el registro (ahora pide un código) | Desinstala la versión anterior e instala la v3.0.0 |
+| ❌ El APK anterior no puede registrar cuentas | La v3.0.0 cambió el registro (ahora pide un código) | Desinstala la versión anterior e instala la última (v3.1.0) |
 
 ---
 
@@ -632,12 +642,13 @@ Dentro de `mobile/`: `npx expo install <paquete>` para agregar librerías compat
 |---|---|---|
 | 🏷️ **v1.0.0** | ✅ Publicada | App nativa en Kotlin + Jetpack Compose ([`legacy-android/`](legacy-android/)) |
 | 🏷️ **v2.0.0** | ✅ Publicada | App Expo + backend Express + PostgreSQL + Huecko IA + administración + Async Storage |
-| 🏷️ **v3.0.0** | ✅ Esta versión | **APK** con EAS Build, backend en Render + Neon, TanStack Query, unirse acercando el celular (proximidad + giroscopio), notificaciones push, cuentas con código por correo, 2FA y Google, franjas con fecha, votación exprés y varios organizadores. Configuración fuera del código: [🧰 puesta en marcha](docs/puesta-en-marcha.md) |
+| 🏷️ **v3.0.0** | ✅ Publicada | **APK** con EAS Build, backend en Render + Neon, TanStack Query, unirse acercando el celular (proximidad + giroscopio), notificaciones push, cuentas con código por correo, 2FA y Google, franjas con fecha, votación exprés y varios organizadores. Configuración fuera del código: [🧰 puesta en marcha](docs/puesta-en-marcha.md) |
+| 🏷️ **v3.1.0** | ✅ Esta versión | Unirse escaneando un **QR**, «Mis grupos» con FlatList y buscador, logo con `Image`, filtros y resumen con avisos en Administración, icono propio y arreglo del domingo |
 | 💡 Ideas | 🔜 Después | Gestión del grupo (expulsar, regenerar el código), editar el perfil con foto, «Llegué» el día del plan, álbum del plan, reportes revisados por un administrador y actualización en tiempo real |
 
 **🔜 Pendientes conocidos**
 
-- 🧪 **Prueba completa en dos celulares** con el APK de la v3.0.0 (proximidad, notificaciones y Google), siguiendo el [recorrido de pruebas](#-probar-la-v300-paso-a-paso).
+- 🧪 **Probar en un celular real** lo nuevo de la v3.1.0 (escanear el QR e icono en las notificaciones), siguiendo el [recorrido de pruebas](#-probar-la-v310-paso-a-paso).
 - 📧 Los correos salen desde una cuenta de Gmail (sin dominio propio), así que algunos proveedores los mandan a **Spam**. Con un dominio propio autenticado en Brevo (DKIM/DMARC) dejaría de pasar.
 - ⏰ El despertador de GitHub Actions se desactiva solo tras **60 días** sin actividad en el repositorio: si pasa, actívalo de nuevo en **Actions → Despertador**.
 
