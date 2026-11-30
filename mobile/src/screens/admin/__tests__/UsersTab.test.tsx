@@ -56,3 +56,16 @@ it('las cuentas se muestran en una FlatList', async () => {
   expect(await screen.findByText('Ana')).toBeTruthy();
   expect(screen.getByTestId('users-list').props.data).toHaveLength(1); // FlatList: recibe data, no hijos
 });
+
+it('los chips filtran por administradores o suspendidas (vuelven a la página 1) y «Todas» quita el filtro', async () => {
+  mocked.listAdminUsers.mockResolvedValue(page([makeUserSummary()]));
+  await render(<UsersTab onOpen={jest.fn()} />);
+  expect(await screen.findByText('Ana')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Todas' }).props.accessibilityState.selected).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Administradores' }));
+  await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 1, 'ADMIN'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Suspendidas' }));
+  await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 1, 'SUSPENDED'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Todas' }));
+  await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 1));
+});

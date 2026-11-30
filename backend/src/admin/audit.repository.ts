@@ -47,15 +47,19 @@ export function auditRepository(db: Db) {
     },
 
     // Lo más reciente primero; a igual fecha, lo anotado después.
-    async list(page: number): Promise<Page<AuditEntry>> {
-      const { total } = (await db.one<{ total: number }>('SELECT COUNT(*) AS total FROM admin_audit_log'))!;
+    async list(page: number, actions?: readonly AuditAction[]): Promise<Page<AuditEntry>> {
+      const filter = actions?.length ? [[...actions]] : [];
+      const where = actions?.length ? 'WHERE a.action = ANY($1)' : '';
+      const n = filter.length;
+      const { total } = (await db.one<{ total: number }>(`SELECT COUNT(*) AS total FROM admin_audit_log a ${where}`, filter))!;
       const rows = await db.many<AuditRow>(
         `SELECT a.id, a.action, a.target_type, a.target_id, a.details, a.created_at,
                 u.id AS admin_id, u.name AS admin_name, u.email AS admin_email
          FROM admin_audit_log a LEFT JOIN users u ON u.id = a.admin_id
+         ${where}
          ORDER BY a.created_at DESC, a.seq DESC
-         LIMIT $1 OFFSET $2`,
-        [ADMIN_PAGE_SIZE, offsetOf(page)],
+         LIMIT $${n + 1} OFFSET $${n + 2}`,
+        [...filter, ADMIN_PAGE_SIZE, offsetOf(page)],
       );
       return toPage(rows.map(toEntry), page, total);
     },

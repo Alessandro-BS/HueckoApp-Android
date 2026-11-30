@@ -8,7 +8,8 @@ import { closeDueProposals, closeProposalIfDue, VOTING } from '../proposals/voti
 import { adminGroups } from './admin-groups';
 import { adminUsers, type AdminActor } from './admin-users';
 import {
-  cancelProposalSchema, listQuerySchema, optionalRangeQuerySchema, pageQuerySchema, rangeQuerySchema, timeseriesQuerySchema,
+  auditQuerySchema, cancelProposalSchema, listQuerySchema, optionalRangeQuerySchema, rangeQuerySchema, timeseriesQuerySchema,
+  userListQuerySchema,
   userRoleSchema, userStatusSchema,
 } from './admin.schemas';
 import { auditRepository } from './audit.repository';
@@ -57,8 +58,8 @@ export function adminRouter({ db, now }: ResolvedDeps) {
   });
 
   router.get('/users', async (req, res) => {
-    const { search, page } = listQuerySchema.parse(req.query);
-    res.json(await users.list(search, page));
+    const { search, page, filter } = userListQuerySchema.parse(req.query);
+    res.json(await users.list(search, page, filter));
   });
 
   router.get('/users/:id', async (req, res) => {
@@ -103,8 +104,8 @@ export function adminRouter({ db, now }: ResolvedDeps) {
   });
 
   router.get('/audit', async (req, res) => {
-    const { page } = pageQuerySchema.parse(req.query);
-    res.json(await audit.list(page));
+    const { page, action } = auditQuerySchema.parse(req.query);
+    res.json(await audit.list(page, action));
   });
 
   return router;

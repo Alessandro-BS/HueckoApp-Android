@@ -612,8 +612,8 @@ Todas las cifras del periodo en una sola respuesta, `200 AdminReport`: la pantal
 - `summary`: `{ newUsers, newGroups, newProposals, confirmedPlans, incidences, aiCalls }` del periodo.
 - `proposalsByState` (de las propuestas creadas en el periodo), `ai` (como en `/admin/stats`, del periodo), `timeseries` (como `/admin/stats/timeseries` con ese `bucket`), `popularHours` (24 horas, planes con fecha en el periodo) y `topGroups` (hasta 5 `{ id, name, proposals }`, por propuestas creadas en el periodo; a igual número, por nombre y después por `id`, para que el orden sea siempre el mismo).
 
-### `GET /admin/users?search=&page=`
-`200 Page<AdminUserSummary>`: `{ id, name, email, role, status, createdAt, groupCount }`, las cuentas más nuevas primero. `search` busca en nombre y correo.
+### `GET /admin/users?search=&page=&filter=`
+`200 Page<AdminUserSummary>`: `{ id, name, email, role, status, createdAt, groupCount }`, las cuentas más nuevas primero. `search` busca en nombre y correo. `filter` opcional: `ADMIN` (solo administradores) o `SUSPENDED` (solo cuentas suspendidas); vacío u omitido = todas; otro valor → `400 VALIDATION_ERROR` («El filtro debe ser ADMIN o SUSPENDED.»). Se combina con `search` y `total` cuenta lo filtrado.
 
 ### `GET /admin/users/:id`
 `200 AdminUserDetail` = `AdminUserSummary` + `groups` (`{ id, name, role }` en el orden en que se unió) + `activity` (`{ proposalsCreated, votes, incidences, timeBlocks, aiCalls }`). `404 USER_NOT_FOUND`.
@@ -639,8 +639,8 @@ Borra el grupo con sus miembros, propuestas, franjas, votos e incidencias. `204`
 ### `POST /admin/proposals/:id/cancel`
 Moderación: cancela una propuesta de **cualquier** grupo, sin ser miembro ni quien la organiza. Cuerpo obligatorio `AdminCancelProposalInput`: `{ "reason": "Contenido inapropiado" }` (**obligatorio**, de 3 a 200 caracteres tras `trim`; sin él, en blanco o fuera de ese rango → `400 VALIDATION_ERROR`; se guarda en el registro). Desde cualquier estado salvo `CANCELADO`, como `POST /proposals/:id/cancel`, y además desde `CANCELADO` con `autoClosed: true` (se canceló sola porque nadie votó): sigue `CANCELADO`, pasa a `autoClosed: false` (como cancelada a mano, ya no se replantea) y se anota con `from: "CANCELADO"`. Antes se cierra su votación si venció (ver «Cierre automático»), así que el resultado no depende de si alguien la consultó: con votos se confirma sola y se cancela (anotada `from: "CONFIRMADO"`, queda `autoClosed: false`); sin votos ya quedó `CANCELADO` con `autoClosed` y se modera como acaba de decirse. Una `CANCELADO` sin `autoClosed` → `409`. `200 AdminProposalSummary` · `409 INVALID_STATE` «La propuesta ya está cancelada.» · `404 PROPOSAL_NOT_FOUND` · `400 VALIDATION_ERROR`. Se anota como `PROPOSAL_CANCELLED` con `{ title, groupId, from, reason }`. Quien organiza el plan sigue usando `POST /proposals/:id/cancel`; esta ruta es solo para `ADMIN`.
 
-### `GET /admin/audit?page=`
-`200 Page<AuditEntry>`, lo más reciente primero:
+### `GET /admin/audit?page=&action=`
+`200 Page<AuditEntry>`, lo más reciente primero. `action` opcional: una o varias acciones separadas por comas (p. ej. `USER_SUSPENDED,USER_REACTIVATED`); vacío u omitido = todas; una acción desconocida → `400 VALIDATION_ERROR`. `total` cuenta lo filtrado.
 ```json
 { "id": "…", "action": "USER_SUSPENDED", "admin": { "id": "…", "name": "Admin", "email": "admin@test.com" },
   "targetType": "USER", "targetId": "…", "details": { "name": "Ana", "from": "ACTIVE", "to": "SUSPENDED" },
