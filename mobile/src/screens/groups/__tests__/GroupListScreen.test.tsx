@@ -154,3 +154,15 @@ it('«Escanear QR» abre la cámara', async () => {
   await fireEvent.press(await screen.findByText('Escanear QR'));
   expect(navigation.navigate).toHaveBeenCalledWith('ScanInviteQr');
 });
+
+it('«Crear grupo» es un botón flotante que se encoge al bajar por la lista y vuelve al subir', async () => {
+  mocked.listGroups.mockResolvedValue([summary]);
+  await renderScreen();
+  expect(await screen.findByText('Proyecto Integrador')).toBeTruthy();
+  expect(screen.getByText('Crear grupo')).toBeTruthy();
+  await fireEvent.scroll(screen.getByTestId('groups-list'), { nativeEvent: { contentOffset: { x: 0, y: 200 } } });
+  expect(screen.queryByText('Crear grupo')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Crear grupo' })).toBeTruthy();
+  await fireEvent.scroll(screen.getByTestId('groups-list'), { nativeEvent: { contentOffset: { x: 0, y: 40 } } });
+  expect(screen.getByText('Crear grupo')).toBeTruthy();
+});

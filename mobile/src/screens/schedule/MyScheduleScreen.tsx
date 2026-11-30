@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { errorMessage } from '../../api/client';
-import { DaySelector, EmptyState, LoadState, PrimaryButton, SecondaryButton, TimeBlockItem } from '../../components';
+import { DaySelector, EmptyState, ExtendedFab, FAB_CLEARANCE, LoadState, SecondaryButton, TimeBlockItem } from '../../components';
+import { useFabExtended } from '../../hooks/useFabExtended';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { useSchedule } from '../../hooks/useSchedule';
 import type { TabScreen } from '../../navigation/types';
@@ -23,6 +24,7 @@ export function MyScheduleScreen({ navigation }: TabScreen<'Schedule'>) {
   // Los puntuales de semanas posteriores no caben en el selector de días: se listan aparte.
   const laterBlocks = laterPunctualBlocks(blocks, now);
 
+  const fab = useFabExtended();
   const addBlock = () => navigation.navigate('AddSchedule', { initialDay: selectedDay });
 
   const editBlock = (block: TimeBlock) => navigation.navigate('AddSchedule', { block });
@@ -77,68 +79,71 @@ export function MyScheduleScreen({ navigation }: TabScreen<'Schedule'>) {
   };
 
   return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void reload()} colors={[colors.primary]} />}
-    >
-      <View>
-        <Text style={[typography.headlineLarge, { color: colors.onSurface }]}>Mi horario</Text>
-        <Text style={[typography.bodyMedium, styles.subtitle]}>
-          Registra tus clases y turnos. Lo que no esté aquí cuenta como hueco libre para tus grupos.
-        </Text>
-        <View style={styles.actions}>
-          <SecondaryButton title="Escanear" icon="document-scanner" style={styles.flex} onPress={chooseScanSource} />
-          <PrimaryButton title="Añadir bloque" icon="add" style={styles.flex} onPress={addBlock} />
+    <View style={styles.flex}>
+      <ScrollView
+        testID="schedule-scroll"
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        onScroll={fab.onScroll}
+        scrollEventThrottle={16}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void reload()} colors={[colors.primary]} />}
+      >
+        <View>
+          <Text style={[typography.headlineLarge, { color: colors.onSurface }]}>Mi horario</Text>
+          <Text style={[typography.bodyMedium, styles.subtitle]}>
+            Registra tus clases y turnos. Lo que no esté aquí cuenta como hueco libre para tus grupos.
+          </Text>
+          <SecondaryButton title="Escanear" icon="document-scanner" style={styles.scan} onPress={chooseScanSource} />
         </View>
-      </View>
-      <LoadState loading={loading} error={error} hasData={loaded} onRetry={() => void reload()}>
-        {blocks.length === 0 ? (
-          <EmptyState
-            title="Aún no tienes horarios registrados"
-            description="Añade tus clases, trabajo o actividades para que tus grupos encuentren los mejores huecos."
-            icon="calendar-today"
-            actionLabel="Añadir mi primer bloque"
-            onAction={addBlock}
-          />
-        ) : (
-          <>
-            <DaySelector selected={selectedDay} onSelect={setSelectedDay} captionFor={captionFor} />
-            {dayBlocks.length === 0 ? (
-              <EmptyState
-                title={`Sin bloques el ${dayShort(selectedDay)}`}
-                description="Todo el día cuenta como libre para tus grupos."
-                icon="event-available"
-                actionLabel="Añadir un bloque"
-                onAction={addBlock}
-              />
-            ) : (
-              dayBlocks.map((block) => <TimeBlockItem key={block.id} block={block} onPress={() => editBlock(block)} onDelete={() => confirmDelete(block)} />)
-            )}
-            {laterBlocks.length > 0 ? (
-              <View style={styles.later}>
-                <Text style={[typography.titleMedium, { color: colors.onSurface }]}>Próximos bloques puntuales</Text>
-                {laterBlocks.map((block) => (
-                  <View key={block.id} style={styles.laterRow}>
-                    <Text style={[typography.labelMedium, { color: colors.onSurfaceVariant }]}>{formatShortDate(block.date!)}</Text>
-                    <TimeBlockItem block={block} onPress={() => editBlock(block)} onDelete={() => confirmDelete(block)} />
-                  </View>
-                ))}
-              </View>
-            ) : null}
-          </>
-        )}
-      </LoadState>
-    </ScrollView>
+        <LoadState loading={loading} error={error} hasData={loaded} onRetry={() => void reload()}>
+          {blocks.length === 0 ? (
+            <EmptyState
+              title="Aún no tienes horarios registrados"
+              description="Añade tus clases, trabajo o actividades para que tus grupos encuentren los mejores huecos."
+              icon="calendar-today"
+              actionLabel="Añadir mi primer bloque"
+              onAction={addBlock}
+            />
+          ) : (
+            <>
+              <DaySelector selected={selectedDay} onSelect={setSelectedDay} captionFor={captionFor} />
+              {dayBlocks.length === 0 ? (
+                <EmptyState
+                  title={`Sin bloques el ${dayShort(selectedDay)}`}
+                  description="Todo el día cuenta como libre para tus grupos."
+                  icon="event-available"
+                  actionLabel="Añadir un bloque"
+                  onAction={addBlock}
+                />
+              ) : (
+                dayBlocks.map((block) => <TimeBlockItem key={block.id} block={block} onPress={() => editBlock(block)} onDelete={() => confirmDelete(block)} />)
+              )}
+              {laterBlocks.length > 0 ? (
+                <View style={styles.later}>
+                  <Text style={[typography.titleMedium, { color: colors.onSurface }]}>Próximos bloques puntuales</Text>
+                  {laterBlocks.map((block) => (
+                    <View key={block.id} style={styles.laterRow}>
+                      <Text style={[typography.labelMedium, { color: colors.onSurfaceVariant }]}>{formatShortDate(block.date!)}</Text>
+                      <TimeBlockItem block={block} onPress={() => editBlock(block)} onDelete={() => confirmDelete(block)} />
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </>
+          )}
+        </LoadState>
+      </ScrollView>
+      <ExtendedFab icon="add" label="Añadir bloque" extended={fab.extended} onPress={addBlock} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: 16, paddingVertical: 20, gap: 20 },
+  content: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: FAB_CLEARANCE, gap: 20 },
   subtitle: { color: colors.onSurfaceVariant, marginTop: 6 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 16 },
+  scan: { marginTop: 16 },
   later: { gap: 12 },
   laterRow: { gap: 6 },
 });
