@@ -7,14 +7,14 @@ import { colors, typography } from '../../../theme';
 import { today } from '../../../utils/clock';
 import { dayLong } from '../../../utils/days';
 import { groupWindowsByDay } from '../../../utils/groups';
-import { shortDate, weekOptions } from '../../../utils/zone';
+import { shortDate, defaultWeek } from '../../../utils/zone';
 
 type Props = { groupId: string; threshold: number; memberCount: number };
 
 // «Huecos»: franjas en común calculadas por el servidor (GET /groups/:id/availability).
 export function AvailabilityTab({ groupId, threshold, memberCount }: Props) {
   const [now] = useState(today);
-  const [week, setWeek] = useState(() => weekOptions(now)[0].week);
+  const [week, setWeek] = useState(() => defaultWeek(now));
   const { windows, loaded, loading, refreshing, error, reload } = useAvailability(groupId, week);
   const days = groupWindowsByDay(windows);
 

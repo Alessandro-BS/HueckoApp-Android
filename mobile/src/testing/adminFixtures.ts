@@ -57,7 +57,7 @@ export const makeHours = (counts: Record<number, number> = { 11: 2, 20: 1 }): Ho
   Array.from({ length: 24 }, (_, hour) => ({ hour, count: counts[hour] ?? 0 }));
 
 export const makeStats = (over: Partial<AdminStats> = {}): AdminStats => ({
-  users: { total: 4, active: 3, suspended: 1, admins: 1 },
+  users: { total: 4, active: 3, suspended: 1, admins: 1, activeAdmins: 1 },
   groups: 2,
   proposals: { PROPUESTO: 1, CONFIRMADO: 1, EN_RECOORDINACION: 0, CANCELADO: 1 },
   confirmedPlans: 1,

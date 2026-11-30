@@ -41,6 +41,13 @@ export const validWeeks = (now: Date): string[] => {
   return Array.from({ length: WEEKS_AHEAD }, (_, index) => addDays(monday, index * 7));
 };
 
+// Semana que se propone por defecto: la de hoy, salvo en domingo, cuando de la semana solo queda hoy (sin huecos
+// para planear) y se pasa a la próxima. Siempre es una de validWeeks.
+export const defaultWeek = (now: Date): string => {
+  const date = today(now);
+  return isoDay(date) === 7 ? addDays(mondayOf(date), 7) : mondayOf(date);
+};
+
 // "2026-02-30" pasa la regex de formato pero no existe: se comprueba que la fecha sea real.
 export const isRealDate = (value: string): boolean => {
   const date = new Date(`${value}T00:00:00Z`);

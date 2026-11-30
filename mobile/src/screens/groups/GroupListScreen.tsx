@@ -1,17 +1,19 @@
 import type { Group, GroupSummary } from '@hueckoapp/shared';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-import { EmptyState, HueckoCard, LoadState, PrimaryButton, SecondaryButton } from '../../components';
+import { EmptyState, HueckoCard, LoadState, PrimaryButton, SecondaryButton, TextField } from '../../components';
 import { useGroups } from '../../hooks/useGroups';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import type { TabScreen } from '../../navigation/types';
 import { categoryColorFor, colors, typography } from '../../theme';
-import { memberCountLabel } from '../../utils/groups';
+import { filterGroups, memberCountLabel } from '../../utils/groups';
 import { showToast } from '../../utils/toast';
 import { CreateGroupDialog, JoinGroupDialog } from './GroupDialogs';
 
 type OpenDialog = 'create' | 'join' | null;
+
+const Separator = () => <View style={styles.separator} />;
 
 function GroupCard({ group, onPress }: { group: GroupSummary; onPress: () => void }) {
   return (
@@ -36,6 +38,8 @@ export function GroupListScreen({ navigation }: TabScreen<'Groups'>) {
   const { groups, loaded, loading, refreshing, error, reload, create, join } = useGroups();
   useRefreshOnFocus(reload);
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  const [query, setQuery] = useState('');
+  const visible = filterGroups(groups, query);
   const close = () => setDialog(null);
 
   const onCreated = (group: Group) => {
@@ -47,46 +51,67 @@ export function GroupListScreen({ navigation }: TabScreen<'Groups'>) {
     showToast(`Te uniste a «${group.name}».`);
   };
 
+  // Lo que va encima o en lugar de las tarjetas: carga/error (LoadState con su ActivityIndicator), lista vacía o
+  // ningún resultado del filtro. Se pasa como elemento (no como función) para que el buscador no pierda el foco.
+  const empty = (
+    <LoadState loading={loading} error={error} hasData={loaded} onRetry={() => void reload()}>
+      {groups.length === 0 ? (
+        <EmptyState
+          title="Aún no tienes ningún grupo"
+          description="Crea uno para invitar a tus compañeros, o únete con el código que te hayan pasado."
+          icon="groups"
+          actionLabel="Crear mi primer grupo"
+          onAction={() => setDialog('create')}
+        />
+      ) : (
+        <EmptyState icon="search-off" title="Sin resultados" description={`Ningún grupo coincide con «${query.trim()}».`} />
+      )}
+    </LoadState>
+  );
+
   return (
     <>
-      <ScrollView
+      <FlatList
+        testID="groups-list"
         style={styles.scroll}
         contentContainerStyle={styles.content}
+        data={loaded ? visible : []}
+        keyExtractor={(group) => group.id}
+        renderItem={({ item }) => (
+          <GroupCard group={item} onPress={() => navigation.navigate('GroupDetail', { groupId: item.id, name: item.name })} />
+        )}
+        ItemSeparatorComponent={Separator}
+        keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void reload()} colors={[colors.primary]} />}
-      >
-        <View>
-          <Text style={[typography.headlineLarge, { color: colors.onSurface }]}>Mis grupos</Text>
-          <Text style={[typography.bodyMedium, styles.subtitle]}>
-            Consulta a quién tienes en cada grupo y en qué franjas coincidís todos.
-          </Text>
-          <View style={styles.actions}>
-            <SecondaryButton title="Unirme" icon="vpn-key" style={styles.flex} onPress={() => setDialog('join')} />
-            <PrimaryButton title="Crear grupo" icon="group-add" style={styles.flex} onPress={() => setDialog('create')} />
-          </View>
-          <SecondaryButton title="Unirme acercando el celular" icon="nfc" onPress={() => navigation.navigate('ProximityJoin')} />
-        </View>
-        <LoadState loading={loading} error={error} hasData={loaded} onRetry={() => void reload()}>
-          {groups.length === 0 ? (
-            <EmptyState
-              title="Aún no tienes ningún grupo"
-              description="Crea uno para invitar a tus compañeros, o únete con el código que te hayan pasado."
-              icon="groups"
-              actionLabel="Crear mi primer grupo"
-              onAction={() => setDialog('create')}
-            />
-          ) : (
-            <View style={styles.list}>
-              {groups.map((group) => (
-                <GroupCard
-                  key={group.id}
-                  group={group}
-                  onPress={() => navigation.navigate('GroupDetail', { groupId: group.id, name: group.name })}
-                />
-              ))}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text style={[typography.headlineLarge, { color: colors.onSurface }]}>Mis grupos</Text>
+            <Text style={[typography.bodyMedium, styles.subtitle]}>
+              Consulta a quién tienes en cada grupo y en qué franjas coincidís todos.
+            </Text>
+            <View style={styles.actions}>
+              <SecondaryButton title="Unirme" icon="vpn-key" style={styles.flex} onPress={() => setDialog('join')} />
+              <PrimaryButton title="Crear grupo" icon="group-add" style={styles.flex} onPress={() => setDialog('create')} />
             </View>
-          )}
-        </LoadState>
-      </ScrollView>
+            <View style={styles.actions}>
+              <SecondaryButton title="Escanear QR" icon="qr-code-scanner" style={styles.flex} onPress={() => navigation.navigate('ScanInviteQr')} />
+              <SecondaryButton title="Acercar celular" icon="nfc" style={styles.flex} onPress={() => navigation.navigate('ProximityJoin')} />
+            </View>
+            {groups.length > 0 ? (
+              <TextField
+                accessibilityLabel="Buscar en mis grupos"
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Buscar por nombre o descripción"
+                leadingIcon="search"
+                autoCapitalize="none"
+                returnKeyType="search"
+              />
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={empty}
+      />
       {dialog === 'create' ? <CreateGroupDialog submit={create} onDone={onCreated} onDismiss={close} /> : null}
       {dialog === 'join' ? <JoinGroupDialog submit={join} onDone={onJoined} onDismiss={close} /> : null}
     </>
@@ -96,10 +121,11 @@ export function GroupListScreen({ navigation }: TabScreen<'Groups'>) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: 16, paddingVertical: 20, gap: 12 },
+  content: { paddingHorizontal: 16, paddingVertical: 20 },
+  header: { gap: 12, marginBottom: 12 },
+  separator: { height: 12 },
   subtitle: { color: colors.onSurfaceVariant, marginTop: 6 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 16, marginBottom: 10 },
-  list: { gap: 12 },
+  actions: { flexDirection: 'row', gap: 10, marginTop: 4 },
   banner: { height: 100, alignItems: 'center', justifyContent: 'center' },
   initial: { color: '#FFFFFF' },
   cardBody: { paddingHorizontal: 16, paddingVertical: 12 },

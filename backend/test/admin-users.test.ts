@@ -301,3 +301,53 @@ describe('GET /api/admin/audit', () => {
     expect(res.body.items[1].action).toBe('USER_SUSPENDED');
   });
 });
+
+describe('GET /api/admin/users?filter=', () => {
+  it('ADMIN solo administradores, SUSPENDED solo suspendidas; se combina con la búsqueda y el total cuenta el filtro', async () => {
+    const { app, db, admin, ana } = await setup();
+    await insertUser(db, { name: 'Carla', email: 'carla@uni.edu' });
+    await patchStatus(app, admin.token, ana.user.id, 'SUSPENDED');
+    const list = async (query: object) => (await request(app).get('/api/admin/users').query(query).set(bearer(admin.token))).body;
+    const names = async (query: object) => (await list(query)).items.map((u: { name: string }) => u.name);
+
+    expect(await names({ filter: 'ADMIN' })).toEqual(['Admin']);
+    expect(await names({ filter: 'SUSPENDED' })).toEqual(['Ana']);
+    expect((await list({ filter: 'SUSPENDED' })).total).toBe(1);
+    expect(await names({ filter: 'ADMIN', search: 'ana' })).toEqual([]);
+    expect(await names({ filter: 'SUSPENDED', search: 'ANA' })).toEqual(['Ana']);
+    // Sin filtro (u omitido vacío) siguen todas.
+    expect(await names({})).toHaveLength(3);
+    expect(await names({ filter: '' })).toHaveLength(3);
+  });
+
+  it('un filtro desconocido → 400', async () => {
+    const { app, admin } = await setup();
+    const res = await request(app).get('/api/admin/users').query({ filter: 'TODOS' }).set(bearer(admin.token));
+    expect(res.status).toBe(400);
+    expect(res.body.error.details).toContainEqual(expect.objectContaining({ message: 'El filtro debe ser ADMIN o SUSPENDED.' }));
+  });
+});
+
+describe('GET /api/admin/audit?action=', () => {
+  it('filtra por una o varias acciones (separadas por comas), con el total del filtro', async () => {
+    const { app, admin, ana } = await setup();
+    await patchStatus(app, admin.token, ana.user.id, 'SUSPENDED');
+    await patchStatus(app, admin.token, ana.user.id, 'ACTIVE');
+    await patchRole(app, admin.token, ana.user.id, 'ADMIN');
+    const audit = async (action?: string) =>
+      (await request(app).get('/api/admin/audit').query(action === undefined ? {} : { action }).set(bearer(admin.token))).body;
+
+    expect((await audit('USER_PROMOTED')).items.map((e: { action: string }) => e.action)).toEqual(['USER_PROMOTED']);
+    const accounts = await audit('USER_SUSPENDED,USER_REACTIVATED');
+    expect(accounts.total).toBe(2);
+    expect(accounts.items.map((e: { action: string }) => e.action)).toEqual(['USER_REACTIVATED', 'USER_SUSPENDED']);
+    expect((await audit('')).total).toBe(3);
+    expect((await audit()).total).toBe(3);
+  });
+
+  it('una acción desconocida → 400', async () => {
+    const { app, admin } = await setup();
+    const res = await request(app).get('/api/admin/audit').query({ action: 'USER_SUSPENDED,USER_DELETED' }).set(bearer(admin.token));
+    expect(res.status).toBe(400);
+  });
+});

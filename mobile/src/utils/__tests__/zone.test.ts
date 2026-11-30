@@ -1,4 +1,4 @@
-import { addDays, closesInLabel, dateFor, hasStarted, isoDay, limaToday, mondayOf, shortDate, weekOptions } from '../zone';
+import { addDays, closesInLabel, dateFor, defaultWeek, hasStarted, isoDay, limaToday, mondayOf, shortDate, weekOptions } from '../zone';
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -40,6 +40,19 @@ it('weekOptions: 4 lunes con sus etiquetas', () => {
   ]);
   // Domingo 22:00 en Lima = lunes en UTC: sigue siendo la semana anterior.
   expect(weekOptions(new Date('2026-11-23T03:00:00Z'))[0].week).toBe('2026-11-16');
+});
+
+it('defaultWeek: la semana de hoy, salvo en domingo (solo queda hoy) que es la próxima', () => {
+  expect(defaultWeek(new Date('2026-11-19T15:00:00Z'))).toBe('2026-11-16');
+  // Domingo 22/11 a las 10:00 en Lima → la semana del 23 («Próxima semana»).
+  expect(defaultWeek(new Date('2026-11-22T15:00:00Z'))).toBe('2026-11-23');
+  // Domingo 22:00 en Lima (lunes en UTC) → también la del 23.
+  expect(defaultWeek(new Date('2026-11-23T03:00:00Z'))).toBe('2026-11-23');
+  // Lunes 23 a las 00:30 en Lima → la del 23 (ya es «Esta semana»).
+  expect(defaultWeek(new Date('2026-11-23T05:30:00Z'))).toBe('2026-11-23');
+  // Siempre es una de las opciones.
+  const sunday = new Date('2026-11-22T15:00:00Z');
+  expect(weekOptions(sunday).map((o) => o.week)).toContain(defaultWeek(sunday));
 });
 
 it('dateFor: la fecha de un día de la semana', () => {

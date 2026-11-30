@@ -49,3 +49,32 @@ it('con varias páginas, «Siguiente» pide la 2; sin resultados lo dice con el 
   await fireEvent(screen.getByLabelText('Buscar usuarios'), 'submitEditing');
   expect(await screen.findByText('Ninguna cuenta coincide con «zzz».')).toBeTruthy();
 });
+
+it('las cuentas se muestran en una FlatList', async () => {
+  mocked.listAdminUsers.mockResolvedValue(page([makeUserSummary()]));
+  await render(<UsersTab onOpen={jest.fn()} />);
+  expect(await screen.findByText('Ana')).toBeTruthy();
+  expect(screen.getByTestId('users-list').props.data).toHaveLength(1); // FlatList: recibe data, no hijos
+});
+
+it('los chips filtran por administradores o suspendidas (vuelven a la página 1) y «Todas» quita el filtro', async () => {
+  mocked.listAdminUsers.mockResolvedValue(page([makeUserSummary()]));
+  await render(<UsersTab onOpen={jest.fn()} />);
+  expect(await screen.findByText('Ana')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Todas' }).props.accessibilityState.selected).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Administradores' }));
+  await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 1, 'ADMIN'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Suspendidas' }));
+  await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 1, 'SUSPENDED'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Todas' }));
+  await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 1));
+});
+
+it('cambiar el filtro desde la página 2 vuelve a la página 1', async () => {
+  mocked.listAdminUsers.mockResolvedValue(page([makeUserSummary()], { total: 45 }));
+  await render(<UsersTab onOpen={jest.fn()} />);
+  await fireEvent.press(await screen.findByText('Siguiente'));
+  await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 2));
+  await fireEvent.press(screen.getByRole('button', { name: 'Suspendidas' }));
+  await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 1, 'SUSPENDED'));
+});

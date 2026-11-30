@@ -365,7 +365,7 @@ export type AiTaskStats = {
 export type AiUsage = { calls: number; ok: number; successRate: number | null; byTask: AiTaskStats[] };
 
 export type AdminStats = {
-  users: { total: number; active: number; suspended: number; admins: number };
+  users: { total: number; active: number; suspended: number; admins: number; activeAdmins: number };
   groups: number;
   proposals: ProposalCounts;
   confirmedPlans: number;          // CONFIRMADO o EN_RECOORDINACION

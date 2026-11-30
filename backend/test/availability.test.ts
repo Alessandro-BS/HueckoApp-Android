@@ -139,3 +139,25 @@ describe('GET /api/groups/:id/availability?week=', () => {
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 });
+
+describe('GET /api/groups/:id/availability en domingo', () => {
+  // Domingo 15 de noviembre de 2026, 21:00 en Lima: de la semana 9–15 ya no queda ningún hueco.
+  const SUNDAY_NIGHT = new Date('2026-11-15T21:00:00-05:00');
+
+  it('sin week propone la próxima semana (16–22), no el domingo vacío', async () => {
+    ({ app } = await makeTestApp({ now: () => SUNDAY_NIGHT }));
+    const yo = await registerUser(app);
+    const ana = await registerUser(app);
+    const group = await createGroup(app, yo.token);
+    await joinGroup(app, ana.token, group.inviteCode);
+    const res = await availability(group.id, yo.token);
+    expect(res.status).toBe(200);
+    expect(res.body.map((w: { date: string }) => w.date)).toEqual([
+      '2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22',
+    ]);
+    // «Esta semana» sigue pudiendo pedirse a mano (y ya no tiene huecos).
+    const thisWeek = await request(app).get(`/api/groups/${group.id}/availability`).query({ week: '2026-11-09' }).set(bearer(yo.token));
+    expect(thisWeek.status).toBe(200);
+    expect(thisWeek.body).toEqual([]);
+  });
+});

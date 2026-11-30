@@ -22,8 +22,9 @@ export const getPopularHours = async () => (await api.get<PopularHours>('/admin/
 
 export const getReport = async (range: DateRange) => (await api.get<AdminReport>('/admin/reports', { params: range })).data;
 
-export const listAdminUsers = async (search: string, page: number) =>
-  (await api.get<Page<AdminUserSummary>>('/admin/users', { params: { search, page } })).data;
+/** `filter`: 'ADMIN' o 'SUSPENDED'; sin filtro, todas las cuentas. */
+export const listAdminUsers = async (search: string, page: number, filter?: string) =>
+  (await api.get<Page<AdminUserSummary>>('/admin/users', { params: { search, page, ...(filter ? { filter } : {}) } })).data;
 
 export const getAdminUser = async (id: string) => (await api.get<AdminUserDetail>(userPath(id))).data;
 
@@ -45,4 +46,6 @@ export const deleteAdminGroup = async (id: string): Promise<void> => {
 export const cancelProposalAsAdmin = async (id: string, reason: string) =>
   (await api.post<AdminProposalSummary>(`/admin/proposals/${encodeURIComponent(id)}/cancel`, { reason })).data;
 
-export const listAudit = async (page: number) => (await api.get<Page<AuditEntry>>('/admin/audit', { params: { page } })).data;
+/** `action`: una o varias acciones separadas por comas; sin acción, todo el registro. */
+export const listAudit = async (page: number, action?: string) =>
+  (await api.get<Page<AuditEntry>>('/admin/audit', { params: { page, ...(action ? { action } : {}) } })).data;

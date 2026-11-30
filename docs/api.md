@@ -282,7 +282,7 @@ Salir del grupo. `204`. Si sale el último `ORGANIZER` y quedan miembros, pasa a
 
 ### `GET /groups/:id/availability`
 Cruce de horarios de todos los miembros **en una semana concreta**, calculado en el servidor con el umbral del grupo (mismo algoritmo que `AvailabilityMatcher.kt`, aplicado día a día).
-Query `?week=YYYY-MM-DD` (opcional): cualquier día se normaliza a su lunes; por defecto, la semana actual (zona America/Lima). Solo valen esta semana y las 3 siguientes: otra → `400 VALIDATION_ERROR` («Elige una semana entre esta y las próximas 3»).
+Query `?week=YYYY-MM-DD` (opcional): cualquier día se normaliza a su lunes; por defecto, la semana actual (zona America/Lima), salvo en domingo, que es la próxima (de la actual solo queda hoy). Solo valen esta semana y las 3 siguientes: otra → `400 VALIDATION_ERROR` («Elige una semana entre esta y las próximas 3»).
 `200 MatchWindow[]`, cada una con su `date` (`YYYY-MM-DD`), ordenadas por fecha y hora · `400 VALIDATION_ERROR` · `403 NOT_A_MEMBER` · `404 GROUP_NOT_FOUND`.
 
 Reglas:
@@ -320,7 +320,7 @@ Cuerpo = `ProposalInput` de `shared`. Reglas:
   - su inicio (`date` + `startTime` en Lima) posterior a ahora («La franja ya empezó»): p. ej. el lunes de esta semana estando a jueves se rechaza;
   - sin repetidas («Hay franjas repetidas») ni solapadas el mismo día («Hay franjas que se solapan el mismo día»; una que acaba justo cuando empieza otra no se solapa).
   El `availabilityPercentage` lo calcula el servidor (ver `POST /proposals/:id/windows`), con los bloques recurrentes de ese día de la semana y los puntuales de esa fecha.
-- `week` opcional (`YYYY-MM-DD`; cualquier día se normaliza a su lunes; por defecto, la semana actual): **solo se usa si `windows` viene vacío u omitido**, y entonces solo valen esta semana y las 3 siguientes (`400` «Elige una semana entre esta y las próximas 3»). Con `windows` se ignora.
+- `week` opcional (`YYYY-MM-DD`; cualquier día se normaliza a su lunes; por defecto, la semana actual, o la próxima en domingo): **solo se usa si `windows` viene vacío u omitido**, y entonces solo valen esta semana y las 3 siguientes (`400` «Elige una semana entre esta y las próximas 3»). Con `windows` se ignora.
 - Si `windows` viene vacío u omitido, el servidor propone **las 3 mejores franjas** de `/availability?week=` que empiezan después del `votingDeadline` (así tampoco entran las que ya empezaron): mayor `availabilityPercentage`, luego mayor duración, luego fecha y hora más tempranas. Si salen menos de 2 (también porque el plazo deja fuera las demás), **no se crea** y responde `409 NO_COMMON_WINDOWS` («El grupo no tiene huecos en común esta semana: elige las franjas a mano.»).
 - `multipleVotes` opcional (booleano, por defecto `true`; otro tipo → `400`): con `true` cada persona puede votar **varias** franjas; con `false`, una sola (votar otra mueve el voto). Se guarda en la propuesta y no cambia al replantear.
 - Nace `PROPUESTO`, con `createdAt` = ahora, sin votos ni incidencias, y con `autoClosed: false`.
@@ -591,13 +591,13 @@ Rutas para las cuentas con rol `ADMIN` (ver «Rol y estado de la cuenta»). Toda
 ### `GET /admin/stats`
 `200 AdminStats`, totales de ahora mismo:
 ```json
-{ "users": { "total": 57, "active": 55, "suspended": 2, "admins": 1 }, "groups": 12,
+{ "users": { "total": 57, "active": 55, "suspended": 2, "admins": 1, "activeAdmins": 1 }, "groups": 12,
   "proposals": { "PROPUESTO": 4, "CONFIRMADO": 9, "EN_RECOORDINACION": 1, "CANCELADO": 3 },
   "confirmedPlans": 10, "incidences": 6,
   "ai": { "calls": 40, "ok": 37, "successRate": 93,
           "byTask": [ { "task": "schedule-ocr", "calls": 20, "ok": 18, "successRate": 90, "avgDurationMs": 2400 }, … ] } }
 ```
-`admins` cuenta todas las cuentas `ADMIN` (también suspendidas). `successRate` = % entero de llamadas con respuesta válida, `null` sin llamadas. `byTask` trae siempre las 4 funciones, en el orden de `AiTask`.
+`admins` cuenta todas las cuentas `ADMIN` (también suspendidas); `activeAdmins`, solo las activas. `successRate` = % entero de llamadas con respuesta válida, `null` sin llamadas. `byTask` trae siempre las 4 funciones, en el orden de `AiTask`.
 
 ### `GET /admin/stats/timeseries?from=&to=&bucket=week`
 `bucket` ∈ `day | week` (por defecto `week`). `200 Timeseries`: `{ from, to, bucket, points: [ { start, registrations, groupsCreated, proposalsCreated, aiCalls } ] }`, con `from`/`to` = los días pedidos y un punto por tramo que toca el periodo, **también los vacíos** (el primero puede empezar antes de `from`, en su lunes).
@@ -612,8 +612,8 @@ Todas las cifras del periodo en una sola respuesta, `200 AdminReport`: la pantal
 - `summary`: `{ newUsers, newGroups, newProposals, confirmedPlans, incidences, aiCalls }` del periodo.
 - `proposalsByState` (de las propuestas creadas en el periodo), `ai` (como en `/admin/stats`, del periodo), `timeseries` (como `/admin/stats/timeseries` con ese `bucket`), `popularHours` (24 horas, planes con fecha en el periodo) y `topGroups` (hasta 5 `{ id, name, proposals }`, por propuestas creadas en el periodo; a igual número, por nombre y después por `id`, para que el orden sea siempre el mismo).
 
-### `GET /admin/users?search=&page=`
-`200 Page<AdminUserSummary>`: `{ id, name, email, role, status, createdAt, groupCount }`, las cuentas más nuevas primero. `search` busca en nombre y correo.
+### `GET /admin/users?search=&page=&filter=`
+`200 Page<AdminUserSummary>`: `{ id, name, email, role, status, createdAt, groupCount }`, las cuentas más nuevas primero. `search` busca en nombre y correo. `filter` opcional: `ADMIN` (solo administradores) o `SUSPENDED` (solo cuentas suspendidas); vacío u omitido = todas; otro valor → `400 VALIDATION_ERROR` («El filtro debe ser ADMIN o SUSPENDED.»). Se combina con `search` y `total` cuenta lo filtrado.
 
 ### `GET /admin/users/:id`
 `200 AdminUserDetail` = `AdminUserSummary` + `groups` (`{ id, name, role }` en el orden en que se unió) + `activity` (`{ proposalsCreated, votes, incidences, timeBlocks, aiCalls }`). `404 USER_NOT_FOUND`.
@@ -639,8 +639,8 @@ Borra el grupo con sus miembros, propuestas, franjas, votos e incidencias. `204`
 ### `POST /admin/proposals/:id/cancel`
 Moderación: cancela una propuesta de **cualquier** grupo, sin ser miembro ni quien la organiza. Cuerpo obligatorio `AdminCancelProposalInput`: `{ "reason": "Contenido inapropiado" }` (**obligatorio**, de 3 a 200 caracteres tras `trim`; sin él, en blanco o fuera de ese rango → `400 VALIDATION_ERROR`; se guarda en el registro). Desde cualquier estado salvo `CANCELADO`, como `POST /proposals/:id/cancel`, y además desde `CANCELADO` con `autoClosed: true` (se canceló sola porque nadie votó): sigue `CANCELADO`, pasa a `autoClosed: false` (como cancelada a mano, ya no se replantea) y se anota con `from: "CANCELADO"`. Antes se cierra su votación si venció (ver «Cierre automático»), así que el resultado no depende de si alguien la consultó: con votos se confirma sola y se cancela (anotada `from: "CONFIRMADO"`, queda `autoClosed: false`); sin votos ya quedó `CANCELADO` con `autoClosed` y se modera como acaba de decirse. Una `CANCELADO` sin `autoClosed` → `409`. `200 AdminProposalSummary` · `409 INVALID_STATE` «La propuesta ya está cancelada.» · `404 PROPOSAL_NOT_FOUND` · `400 VALIDATION_ERROR`. Se anota como `PROPOSAL_CANCELLED` con `{ title, groupId, from, reason }`. Quien organiza el plan sigue usando `POST /proposals/:id/cancel`; esta ruta es solo para `ADMIN`.
 
-### `GET /admin/audit?page=`
-`200 Page<AuditEntry>`, lo más reciente primero:
+### `GET /admin/audit?page=&action=`
+`200 Page<AuditEntry>`, lo más reciente primero. `action` opcional: una o varias acciones separadas por comas (p. ej. `USER_SUSPENDED,USER_REACTIVATED`); vacío u omitido = todas; una acción desconocida → `400 VALIDATION_ERROR`. `total` cuenta lo filtrado.
 ```json
 { "id": "…", "action": "USER_SUSPENDED", "admin": { "id": "…", "name": "Admin", "email": "admin@test.com" },
   "targetType": "USER", "targetId": "…", "details": { "name": "Ana", "from": "ACTIVE", "to": "SUSPENDED" },

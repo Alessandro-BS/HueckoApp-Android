@@ -142,15 +142,16 @@ async function proposalCounts(db: Db, range: DateRange | null): Promise<Proposal
   return counts;
 }
 
-/** Totales de ahora mismo (GET /admin/stats). `admins` cuenta todas las cuentas ADMIN, activas o no. */
+/** Totales de ahora mismo (GET /admin/stats). `admins` cuenta todas las cuentas ADMIN, activas o no; `activeAdmins`, solo las activas. */
 export async function adminStats(db: Db): Promise<AdminStats> {
-  const users = (await db.one<AdminStats['users']>(
+  const users = (await db.one<Omit<AdminStats['users'], 'activeAdmins'> & { active_admins: number }>(
     `SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE status = 'ACTIVE') AS active,
-            COUNT(*) FILTER (WHERE status = 'SUSPENDED') AS suspended, COUNT(*) FILTER (WHERE role = 'ADMIN') AS admins
+            COUNT(*) FILTER (WHERE status = 'SUSPENDED') AS suspended, COUNT(*) FILTER (WHERE role = 'ADMIN') AS admins,
+            COUNT(*) FILTER (WHERE role = 'ADMIN' AND status = 'ACTIVE') AS active_admins
      FROM users`,
   ))!;
   return {
-    users: { total: users.total, active: users.active, suspended: users.suspended, admins: users.admins },
+    users: { total: users.total, active: users.active, suspended: users.suspended, admins: users.admins, activeAdmins: users.active_admins },
     groups: await count(db, 'SELECT COUNT(*) AS n FROM groups'),
     proposals: await proposalCounts(db, null),
     confirmedPlans: await count(db, `SELECT COUNT(*) AS n FROM proposals WHERE ${LIVE_PLAN}`),

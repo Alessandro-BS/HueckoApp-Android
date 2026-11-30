@@ -9,7 +9,7 @@ import { colors, typography } from '../../theme';
 import { today } from '../../utils/clock';
 import { deadlineAfterFirstWindow, DEADLINE_AFTER_WINDOW, MAX_WINDOWS, MIN_WINDOWS } from '../../utils/planWindows';
 import { windowLabel } from '../../utils/proposals';
-import { weekOptions } from '../../utils/zone';
+import { defaultWeek } from '../../utils/zone';
 import { WindowEditor } from './WindowEditor';
 
 type Props = {
@@ -26,7 +26,7 @@ type Props = {
 export function ReplanSheet({ title, submitLabel, onSubmit, onDismiss, now: nowProp }: Props) {
   const [clock] = useState(today);
   const now = nowProp ?? clock;
-  const [week, setWeek] = useState(() => weekOptions(now)[0].week);
+  const [week, setWeek] = useState(() => defaultWeek(now));
   const [deadline, setDeadline] = useState<Date | null>(null);
   const [windows, setWindows] = useState<TimeWindowInput[]>([]);
   const action = useAction(onSubmit);

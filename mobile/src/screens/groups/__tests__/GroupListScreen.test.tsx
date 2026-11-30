@@ -123,9 +123,34 @@ it('unirse con éxito añade el grupo y avisa', async () => {
   expect(showToast).toHaveBeenCalledWith('Te uniste a «Amigos de la Uni».');
 });
 
-it('«Unirme acercando el celular» abre la pantalla de proximidad', async () => {
+it('«Acercar celular» abre la pantalla de proximidad', async () => {
   mocked.listGroups.mockResolvedValue([]);
   await renderScreen();
-  await fireEvent.press(await screen.findByText('Unirme acercando el celular'));
+  await fireEvent.press(await screen.findByText('Acercar celular'));
   expect(navigation.navigate).toHaveBeenCalledWith('ProximityJoin');
+});
+
+it('lista los grupos en una FlatList y los filtra en tiempo real con el buscador', async () => {
+  mocked.listGroups.mockResolvedValue([
+    summary,
+    { ...summary, id: 'g2', name: 'Fútbol de los jueves', description: 'Cancha 3' },
+  ]);
+  await renderScreen();
+  expect(await screen.findByText('Fútbol de los jueves')).toBeTruthy();
+  expect(screen.getByTestId('groups-list').props.data).toHaveLength(2); // FlatList: recibe data, no hijos
+
+  await fireEvent.changeText(screen.getByLabelText('Buscar en mis grupos'), 'futbol');
+  expect(screen.getByText('Fútbol de los jueves')).toBeTruthy();
+  expect(screen.queryByText('Proyecto Integrador')).toBeNull();
+
+  await fireEvent.changeText(screen.getByLabelText('Buscar en mis grupos'), 'xyz');
+  expect(screen.getByText('Ningún grupo coincide con «xyz».')).toBeTruthy();
+  expect(mocked.listGroups).toHaveBeenCalledTimes(1); // el filtro es local: no vuelve a pedir al servidor
+});
+
+it('«Escanear QR» abre la cámara', async () => {
+  mocked.listGroups.mockResolvedValue([]);
+  await renderScreen();
+  await fireEvent.press(await screen.findByText('Escanear QR'));
+  expect(navigation.navigate).toHaveBeenCalledWith('ScanInviteQr');
 });

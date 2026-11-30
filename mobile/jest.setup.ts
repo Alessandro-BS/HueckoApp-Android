@@ -163,3 +163,20 @@ jest.mock('expo-constants', () => ({
   __esModule: true,
   default: { executionEnvironment: 'standalone', expoConfig: { extra: { eas: { projectId: 'proj-1' } } } },
 }));
+
+// Cámara para escanear QR: cada test fija el permiso (jest.mocked(useCameraPermissions).mockReturnValue(...)) y
+// dispara la lectura con la prop onBarcodeScanned del CameraView simulado.
+jest.mock('expo-camera', () => {
+  const { createElement } = require('react');
+  const { View } = require('react-native');
+  return {
+    CameraView: (props: object) => createElement(View, { testID: 'camera', ...props }),
+    useCameraPermissions: jest.fn(() => [{ granted: true, canAskAgain: true, status: 'granted' }, jest.fn(), jest.fn()]),
+  };
+});
+// El QR se dibuja con SVG; en los tests basta con ver qué valor recibe.
+jest.mock('react-native-qrcode-svg', () => {
+  const { createElement } = require('react');
+  const { View } = require('react-native');
+  return { __esModule: true, default: ({ value }: { value: string }) => createElement(View, { testID: 'qr', accessibilityLabel: `QR ${value}` }) };
+});

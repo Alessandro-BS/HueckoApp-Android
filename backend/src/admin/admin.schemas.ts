@@ -1,3 +1,4 @@
+import type { AuditAction } from '@hueckoapp/shared';
 import { z } from 'zod';
 
 import { calendarDays, dateFromKey, dayRange, MAX_RANGE_DAYS, type DateRange } from './stats';
@@ -22,6 +23,27 @@ export const listQuerySchema = z.object({
 });
 
 export const pageQuerySchema = listQuerySchema.pick({ page: true });
+
+// Vacío cuenta como omitido (sin filtro), como `?page=`.
+const emptyAsUndefined = (value: unknown) => (value === '' ? undefined : value);
+
+// ?filter= de Usuarios: solo administradores o solo cuentas suspendidas. Sin filtro = todas.
+export const USER_FILTERS = ['ADMIN', 'SUSPENDED'] as const;
+export type UserFilter = (typeof USER_FILTERS)[number];
+export const userListQuerySchema = listQuerySchema.extend({
+  filter: z.preprocess(emptyAsUndefined, z.enum(USER_FILTERS, { error: 'El filtro debe ser ADMIN o SUSPENDED.' }).optional()),
+});
+
+// ?action= del registro: una o varias acciones separadas por comas. Sin acción = todas.
+export const AUDIT_ACTIONS = [
+  'USER_SUSPENDED', 'USER_REACTIVATED', 'USER_PROMOTED', 'USER_DEMOTED', 'GROUP_DELETED', 'PROPOSAL_CANCELLED',
+] as const satisfies readonly AuditAction[];
+export const auditQuerySchema = pageQuerySchema.extend({
+  action: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() !== '' ? value.split(',').map((a) => a.trim()) : undefined),
+    z.array(z.enum(AUDIT_ACTIONS, { error: 'Acción desconocida en el registro.' })).optional(),
+  ),
+});
 
 export const userStatusSchema = z.object({
   status: z.enum(['ACTIVE', 'SUSPENDED'], { error: 'El estado debe ser ACTIVE o SUSPENDED.' }),

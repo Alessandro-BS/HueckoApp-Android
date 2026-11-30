@@ -3,6 +3,7 @@ import type { AdminUserActivity, AdminUserDetail, AdminUserGroup, AdminUserSumma
 import type { Db, SqlParam } from '../db/db';
 import { MEMBER_ORDER } from '../groups/groups.repository';
 import { ApiError } from '../middleware/errors';
+import type { UserFilter } from './admin.schemas';
 import { auditRepository } from './audit.repository';
 import { ADMIN_PAGE_SIZE, likePattern, offsetOf, toPage } from './paging';
 
@@ -69,9 +70,12 @@ export function adminUsers(db: Db) {
   const summary = async (id: string): Promise<AdminUserSummary> => toSummary(await load(id));
 
   return {
-    async list(search: string, page: number): Promise<Page<AdminUserSummary>> {
+    async list(search: string, page: number, only?: UserFilter): Promise<Page<AdminUserSummary>> {
       const filter: SqlParam[] = search ? [likePattern(search)] : [];
-      const where = search ? `WHERE u.name ILIKE $1 ESCAPE '\\' OR u.email ILIKE $1 ESCAPE '\\'` : '';
+      const conditions = search ? [`(u.name ILIKE $1 ESCAPE '\\' OR u.email ILIKE $1 ESCAPE '\\')`] : [];
+      if (only === 'ADMIN') conditions.push("u.role = 'ADMIN'");
+      if (only === 'SUSPENDED') conditions.push("u.status = 'SUSPENDED'");
+      const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
       const { total } = (await db.one<{ total: number }>(`SELECT COUNT(*) AS total FROM users u ${where}`, filter))!;
       const n = filter.length;
       const rows = await db.many<SummaryRow>(

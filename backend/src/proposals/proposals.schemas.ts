@@ -85,7 +85,7 @@ const locationSchema = z
   })
   .refine((l) => (l.latitude === null) === (l.longitude === null), { path: ['latitude'], message: 'Envía latitud y longitud juntas' });
 
-// Con `windows` (2 a 5) se usan esas; vacío u omitido, el servidor elige las mejores de `week` (por defecto, esta semana).
+// Con `windows` (2 a 5) se usan esas; vacío u omitido, el servidor elige las mejores de `week` (por defecto, defaultWeek: esta semana, o la próxima en domingo).
 export const createProposalSchema = (now: Date) =>
   z
     .object({

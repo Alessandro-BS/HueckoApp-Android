@@ -2,7 +2,7 @@
   "expo": {
     "name": "HueckoApp",
     "slug": "hueckoapp",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -40,15 +40,22 @@
         "expo-image-picker",
         {
           "photosPermission": "HueckoApp usa tus fotos para leer tu horario de clases con Huecko IA.",
-          "cameraPermission": "HueckoApp usa la cámara para fotografiar tu horario y leerlo con Huecko IA.",
+          "cameraPermission": "HueckoApp usa la cámara para fotografiar tu horario y para escanear el QR de invitación de un grupo.",
           "microphonePermission": false
         }
       ],
       [
         "expo-notifications",
         {
-          "icon": "./assets/android-icon-monochrome.png",
+          "icon": "./assets/notification-icon.png",
           "color": "#6750A4"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "HueckoApp usa la cámara para fotografiar tu horario y para escanear el QR de invitación de un grupo.",
+          "recordAudioAndroid": false
         }
       ],
       "expo-sharing",

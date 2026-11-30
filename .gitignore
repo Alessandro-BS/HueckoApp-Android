@@ -48,3 +48,6 @@ Thumbs.db
 # --- Firebase: la clave de la cuenta de servicio es secreta (google-services.json NO lo es y sí se versiona) ---
 *-firebase-adminsdk-*.json
 mobile/google-service-account*.json
+
+# Caché de Gradle (también la del módulo nativo de proximidad)
+.gradle/
