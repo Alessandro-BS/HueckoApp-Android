@@ -2,6 +2,28 @@
 
 Todos los cambios importantes de HueckoApp. Las versiones siguen [SemVer](https://semver.org/lang/es/) y cada una tiene su tag en `main`.
 
+## 🏷️ [3.1.0] — 2026-11-29
+
+Mejoras tras la prueba de la v3.0.0 en celulares y lo que faltaba del resumen del curso (FlatList, Image y lectura de QR con la cámara).
+
+### ✨ Nuevo
+
+- 🔳 **Unirse a un grupo escaneando un QR**: el detalle del grupo muestra el código de invitación como QR y «Mis grupos → Escanear QR» lo lee con la cámara (`expo-camera`) y te une directamente (#57).
+- 📋 **«Mis grupos» con FlatList** y un buscador que filtra en local mientras escribes; Usuarios, Grupos y Registro de Administración también usan FlatList (#56, #58).
+- 🖼️ El inicio de sesión muestra el **logo** con el componente `Image` (#56).
+- 🛡️ **Administración**: filtros en Usuarios (administradores, suspendidas) y en el Registro (por tipo de acción), y una tarjeta **Resumen** con avisos (IA con muchos fallos, muchas cancelaciones, cuentas suspendidas, un solo administrador activo) (#58).
+
+### 🐛 Corregido
+
+- 🎨 La app, las notificaciones y la barra de estado usaban el **icono por defecto de Expo**; ahora usan el de HueckoApp (#55).
+- 📅 En **domingo**, «Esta semana» solo tenía hoy y no había huecos (fallaban la IA y «Huecko propone»): ahora se propone la semana siguiente; «Agregar franja» con cierre en domingo también abre la siguiente (#55).
+
+### 🧰 Interno
+
+- 🔌 API: `GET /admin/users?filter=ADMIN|SUSPENDED`, `GET /admin/audit?action=…` y `users.activeAdmins` en `GET /admin/stats` (todo opcional y compatible con la v3.0.0).
+- 📦 El APK de `preview` sube el `versionCode` solo: la v3.1.0 se instala encima de la v3.0.0 sin desinstalar.
+- 🧪 1888 tests (1074 del backend y 814 de la app).
+
 ## 🏷️ [3.0.0] — 2026-11-14
 
 Tercera entrega: **APK instalable** con el backend en Render + Neon, los requisitos del curso (Volley, sensores, notificaciones) y paridad de funciones con la otra versión del proyecto.
@@ -72,6 +94,7 @@ Segunda entrega: la app se rehace en **Expo + React Native** con backend propio.
 
 Primera entrega: app **nativa en Kotlin + Jetpack Compose** (ahora en [`legacy-android/`](legacy-android/)), con horarios, grupos, votación de planes y OCR de horarios simulado.
 
+[3.1.0]: https://github.com/Alessandro-BS/HueckoApp-Android/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/Alessandro-BS/HueckoApp-Android/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/Alessandro-BS/HueckoApp-Android/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/Alessandro-BS/HueckoApp-Android/releases/tag/v1.0.0
