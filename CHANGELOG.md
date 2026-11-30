@@ -2,6 +2,19 @@
 
 Todos los cambios importantes de HueckoApp. Las versiones siguen [SemVer](https://semver.org/lang/es/) y cada una tiene su tag en `main`.
 
+## 🏷️ [3.2.0] — 2026-11-29
+
+Material Design de la semana 17: botón flotante y su comportamiento al desplazar.
+
+### ✨ Nuevo
+
+- ➕ **Botón flotante extendido** (FloatingActionButton de Material 3) para la acción principal: «Crear grupo» en Mis grupos y «Añadir bloque» en Horario (#61).
+- 📜 Al bajar por la lista el botón **se encoge a solo el icono** y al subir se extiende otra vez, como un FAB dentro de **CoordinatorLayout** (#61).
+
+### 🧰 Interno
+
+- 🧪 1894 tests (1074 del backend y 820 de la app). Sin cambios en el backend ni en la API.
+
 ## 🏷️ [3.1.0] — 2026-11-29
 
 Mejoras tras la prueba de la v3.0.0 en celulares y lo que faltaba del resumen del curso (FlatList, Image y lectura de QR con la cámara).
@@ -94,6 +107,7 @@ Segunda entrega: la app se rehace en **Expo + React Native** con backend propio.
 
 Primera entrega: app **nativa en Kotlin + Jetpack Compose** (ahora en [`legacy-android/`](legacy-android/)), con horarios, grupos, votación de planes y OCR de horarios simulado.
 
+[3.2.0]: https://github.com/Alessandro-BS/HueckoApp-Android/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/Alessandro-BS/HueckoApp-Android/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/Alessandro-BS/HueckoApp-Android/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/Alessandro-BS/HueckoApp-Android/compare/v1.0.0...v2.0.0
