@@ -3,6 +3,7 @@ export { AppDialog } from './AppDialog';
 export { Avatar } from './Avatar';
 export { Badge } from './Badge';
 export { EmptyState } from './EmptyState';
+export { ExtendedFab, FAB_CLEARANCE } from './ExtendedFab';
 export { ErrorBanner } from './ErrorBanner';
 export { HueckoCard } from './HueckoCard';
 export { PrimaryButton } from './PrimaryButton';
