@@ -93,7 +93,10 @@ export function GroupListScreen({ navigation }: TabScreen<'Groups'>) {
               <SecondaryButton title="Unirme" icon="vpn-key" style={styles.flex} onPress={() => setDialog('join')} />
               <PrimaryButton title="Crear grupo" icon="group-add" style={styles.flex} onPress={() => setDialog('create')} />
             </View>
-            <SecondaryButton title="Unirme acercando el celular" icon="nfc" onPress={() => navigation.navigate('ProximityJoin')} />
+            <View style={styles.actions}>
+              <SecondaryButton title="Escanear QR" icon="qr-code-scanner" style={styles.flex} onPress={() => navigation.navigate('ScanInviteQr')} />
+              <SecondaryButton title="Acercar celular" icon="nfc" style={styles.flex} onPress={() => navigation.navigate('ProximityJoin')} />
+            </View>
             {groups.length > 0 ? (
               <TextField
                 accessibilityLabel="Buscar en mis grupos"

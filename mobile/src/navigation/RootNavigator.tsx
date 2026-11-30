@@ -10,6 +10,7 @@ import { VerifyCodeScreen } from '../screens/auth/VerifyCodeScreen';
 import { GroupDetailScreen } from '../screens/groups/GroupDetailScreen';
 import { ProximityInviteScreen } from '../screens/groups/ProximityInviteScreen';
 import { ProximityJoinScreen } from '../screens/groups/ProximityJoinScreen';
+import { ScanInviteQrScreen } from '../screens/groups/ScanInviteQrScreen';
 import { CreateProposalScreen } from '../screens/proposals/CreateProposalScreen';
 import { PlanDetailScreen } from '../screens/proposals/PlanDetailScreen';
 import { EnableTwoFactorScreen } from '../screens/profile/EnableTwoFactorScreen';
@@ -56,6 +57,7 @@ export function RootNavigator() {
       <AppStack.Screen name="GroupDetail" component={GroupDetailScreen} options={({ route }) => ({ title: route.params.name })} />
       <AppStack.Screen name="ProximityInvite" component={ProximityInviteScreen} options={{ title: 'Acercar para invitar' }} />
       <AppStack.Screen name="ProximityJoin" component={ProximityJoinScreen} options={{ title: 'Unirse acercando' }} />
+      <AppStack.Screen name="ScanInviteQr" component={ScanInviteQrScreen} options={{ title: 'Escanear QR' }} />
       <AppStack.Screen name="CreateProposal" component={CreateProposalScreen} options={{ title: 'Nueva propuesta' }} />
       <AppStack.Screen name="Voting" component={VotingScreen} options={{ title: 'Votar' }} />
       <AppStack.Screen name="PlanDetail" component={PlanDetailScreen} options={{ title: 'Detalle del plan' }} />
