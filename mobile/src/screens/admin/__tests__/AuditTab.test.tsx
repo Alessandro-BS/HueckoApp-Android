@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import * as adminApi from '../../../api/admin';
 import { makeAuditEntry, page } from '../../../testing/adminFixtures';
@@ -34,5 +34,24 @@ it('cada acción con su objetivo, el motivo, quién y cuándo (hora local)', asy
 it('sin acciones lo dice', async () => {
   mocked.listAudit.mockResolvedValue(page([]));
   await render(<AuditTab />);
+  expect(await screen.findByText('Todavía no hay acciones registradas.')).toBeTruthy();
+});
+
+it('en una FlatList, con chips que filtran por tipo de acción', async () => {
+  mocked.listAudit.mockResolvedValue(page([makeAuditEntry()]));
+  await render(<AuditTab />);
+  expect(await screen.findByText('Suspendió una cuenta')).toBeTruthy();
+  expect(screen.getByTestId('audit-list').props.data).toHaveLength(1);
+  await fireEvent.press(screen.getByRole('button', { name: 'Cuentas' }));
+  await waitFor(() => expect(mocked.listAudit).toHaveBeenLastCalledWith(1, 'USER_SUSPENDED,USER_REACTIVATED'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Roles' }));
+  await waitFor(() => expect(mocked.listAudit).toHaveBeenLastCalledWith(1, 'USER_PROMOTED,USER_DEMOTED'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Grupos' }));
+  await waitFor(() => expect(mocked.listAudit).toHaveBeenLastCalledWith(1, 'GROUP_DELETED'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Propuestas' }));
+  await waitFor(() => expect(mocked.listAudit).toHaveBeenLastCalledWith(1, 'PROPOSAL_CANCELLED'));
+  mocked.listAudit.mockResolvedValue(page([]));
+  await fireEvent.press(screen.getByRole('button', { name: 'Todo' }));
+  await waitFor(() => expect(mocked.listAudit).toHaveBeenLastCalledWith(1));
   expect(await screen.findByText('Todavía no hay acciones registradas.')).toBeTruthy();
 });

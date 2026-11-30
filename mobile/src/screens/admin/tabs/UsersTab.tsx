@@ -7,7 +7,8 @@ import { useAdminUsers } from '../../../hooks/useAdminLists';
 import { useRefreshErrorToast } from '../../../hooks/useRefreshErrorToast';
 import { useRefreshOnFocus } from '../../../hooks/useRefreshOnFocus';
 import { categoryColorFor, colors, typography } from '../../../theme';
-import { countLabel, ROLE_LABEL, STATUS_LABEL } from '../../../utils/admin';
+import { countLabel, ROLE_LABEL, STATUS_LABEL, USER_FILTER_OPTIONS } from '../../../utils/admin';
+import { FilterChips } from '../FilterChips';
 import { Pager } from '../Pager';
 import { SearchRow } from '../SearchRow';
 
@@ -33,7 +34,8 @@ function UserRow({ user, onPress }: { user: AdminUserSummary; onPress: () => voi
   );
 }
 
-// «Usuarios»: todas las cuentas, las más nuevas primero; se abre el detalle para suspender o cambiar el rol.
+// «Usuarios»: todas las cuentas, las más nuevas primero, con chips para ver solo administradores o suspendidas;
+// se abre el detalle para suspender o cambiar el rol.
 export function UsersTab({ onOpen }: { onOpen: (user: AdminUserSummary) => void }) {
   const list = useAdminUsers();
   useRefreshOnFocus(list.reload); // al volver del detalle, con el estado nuevo
@@ -62,6 +64,7 @@ export function UsersTab({ onOpen }: { onOpen: (user: AdminUserSummary) => void 
             placeholder="Nombre o correo"
             accessibilityLabel="Buscar usuarios"
           />
+          <FilterChips options={USER_FILTER_OPTIONS} value={list.filter} onChange={list.applyFilter} />
           {showList ? (
             <Text style={[typography.labelMedium, { color: colors.onSurfaceVariant }]}>{countLabel(list.total, 'cuenta', 'cuentas')}</Text>
           ) : null}
@@ -72,7 +75,13 @@ export function UsersTab({ onOpen }: { onOpen: (user: AdminUserSummary) => void 
           <EmptyState
             icon="person-search"
             title="Sin resultados"
-            description={list.search ? `Ninguna cuenta coincide con «${list.search}».` : 'Todavía no hay cuentas.'}
+            description={
+              list.search
+                ? `Ninguna cuenta coincide con «${list.search}».`
+                : list.filter
+                  ? 'No hay cuentas con este filtro.'
+                  : 'Todavía no hay cuentas.'
+            }
           />
         </LoadState>
       }

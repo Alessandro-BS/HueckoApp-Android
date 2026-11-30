@@ -103,6 +103,7 @@ describe('GET /api/admin/stats', () => {
     const { app, db, admin } = await adminApp();
     const ana = await insertUser(db, { status: 'SUSPENDED' });
     await insertUser(db, { role: 'ADMIN' });
+    await insertUser(db, { role: 'ADMIN', status: 'SUSPENDED' });
     const g = await insertGroup(db, { ownerId: ana });
     await insertProposal(db, { groupId: g, createdBy: ana, state: 'CONFIRMADO', scheduledAt: '2026-10-01T16:00:00.000Z' });
     await insertProposal(db, { groupId: g, createdBy: ana, state: 'EN_RECOORDINACION', scheduledAt: '2026-10-01T16:00:00.000Z' });
@@ -111,7 +112,7 @@ describe('GET /api/admin/stats', () => {
     const res = await request(app).get('/api/admin/stats').set(bearer(admin.token));
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
-      users: { total: 3, active: 2, suspended: 1, admins: 2 },
+      users: { total: 4, active: 2, suspended: 2, admins: 3, activeAdmins: 2 },
       groups: 1,
       proposals: { PROPUESTO: 0, CONFIRMADO: 1, EN_RECOORDINACION: 1, CANCELADO: 1 },
       confirmedPlans: 2,

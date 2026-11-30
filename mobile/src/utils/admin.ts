@@ -27,6 +27,22 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   PROPOSAL_CANCELLED: 'Canceló una propuesta',
 };
 
+// Chips de Usuarios: el valor es el ?filter= de GET /admin/users (undefined = todas).
+export const USER_FILTER_OPTIONS: readonly { label: string; value: 'ADMIN' | 'SUSPENDED' | undefined }[] = [
+  { label: 'Todas', value: undefined },
+  { label: 'Administradores', value: 'ADMIN' },
+  { label: 'Suspendidas', value: 'SUSPENDED' },
+];
+
+// Chips del Registro: el valor es el ?action= de GET /admin/audit (undefined = todo).
+export const AUDIT_FILTER_OPTIONS: readonly { label: string; value: string | undefined }[] = [
+  { label: 'Todo', value: undefined },
+  { label: 'Cuentas', value: 'USER_SUSPENDED,USER_REACTIVATED' },
+  { label: 'Roles', value: 'USER_PROMOTED,USER_DEMOTED' },
+  { label: 'Grupos', value: 'GROUP_DELETED' },
+  { label: 'Propuestas', value: 'PROPOSAL_CANCELLED' },
+];
+
 // El menú «Administración» (D12). El servidor vuelve a comprobarlo en cada petición.
 export const canSeeAdmin = (user: CurrentUser | null) => user?.role === 'ADMIN';
 

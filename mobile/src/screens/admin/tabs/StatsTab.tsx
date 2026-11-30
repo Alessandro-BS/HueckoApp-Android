@@ -5,6 +5,7 @@ import { STATS_WEEKS, useAdminStats } from '../../../hooks/useAdminStats';
 import { useRefreshErrorToast } from '../../../hooks/useRefreshErrorToast';
 import { colors } from '../../../theme';
 import { percentLabel } from '../../../utils/admin';
+import { AdminAlertsCard } from '../AdminAlertsCard';
 import { AiUsageCard } from '../AiUsageCard';
 import { hourPoints, seriesPoints, statePoints } from '../chartData';
 
@@ -22,6 +23,7 @@ export function StatsTab() {
       <LoadState loading={loading} error={error} hasData={loaded} onRetry={() => void reload()}>
         {stats && weekly && hours ? (
           <>
+            <AdminAlertsCard stats={stats} />
             <View style={styles.tiles}>
               <StatTile label="Usuarios" value={stats.users.total} />
               <StatTile label="Cuentas activas" value={stats.users.active} />

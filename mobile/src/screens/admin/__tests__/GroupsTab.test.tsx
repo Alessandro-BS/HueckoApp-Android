@@ -28,3 +28,10 @@ it('cada grupo con miembros, propuestas y quién lo administra; busca y abre el 
   await fireEvent.press(await screen.findByText('Proyecto Integrador'));
   expect(onOpen).toHaveBeenCalledWith(makeGroupSummary());
 });
+
+it('los grupos se muestran en una FlatList', async () => {
+  mocked.listAdminGroups.mockResolvedValue(page([makeGroupSummary()]));
+  await render(<GroupsTab onOpen={jest.fn()} />);
+  expect(await screen.findByText('Proyecto Integrador')).toBeTruthy();
+  expect(screen.getByTestId('groups-list').props.data).toHaveLength(1);
+});
