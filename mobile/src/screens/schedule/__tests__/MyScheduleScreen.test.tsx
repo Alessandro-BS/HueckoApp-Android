@@ -165,3 +165,17 @@ it('tocar un bloque abre el formulario de edición con ese bloque', async () => 
   await fireEvent.press(await screen.findByLabelText('Editar Tutoría'));
   expect(navigation.navigate).toHaveBeenCalledWith('AddSchedule', { block: tutoria });
 });
+
+it('el botón flotante «Añadir bloque» abre el formulario y se encoge al bajar por la pantalla', async () => {
+  mocked.listTimeBlocks.mockResolvedValue([block({ id: 'b1', label: 'Clase de Android', dayOfWeek: 2 })]);
+  await renderScreen();
+  expect(await screen.findByText('Clase de Android')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Añadir bloque' }));
+  expect(navigation.navigate).toHaveBeenCalledWith('AddSchedule', { initialDay: 2 });
+
+  await fireEvent.scroll(screen.getByTestId('schedule-scroll'), { nativeEvent: { contentOffset: { x: 0, y: 200 } } });
+  expect(screen.queryByText('Añadir bloque')).toBeNull(); // solo el icono
+  expect(screen.getByRole('button', { name: 'Añadir bloque' })).toBeTruthy();
+  await fireEvent.scroll(screen.getByTestId('schedule-scroll'), { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
+  expect(screen.getByText('Añadir bloque')).toBeTruthy();
+});

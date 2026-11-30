@@ -129,7 +129,7 @@ El sensor de proximidad detecta que hay algo a ~5 cm de la pantalla, pero no **q
 
 </details>
 
-> 🎓 Además se aplican otros temas del curso: **seguridad** (JWT, bcrypt, códigos por correo, verificación en dos pasos, OAuth con Google, permisos en tiempo de ejecución, roles), **navegación** (`native-stack`, `bottom-tabs`, `drawer`, `material-top-tabs`), **cámara y galería** (`expo-image-picker`, y `expo-camera` para leer QR), **base de datos** (PostgreSQL) y **gráficos e informes** (`react-native-gifted-charts`, `expo-print`). Ver [Arquitectura](#️-arquitectura).
+> 🎓 Además se aplican otros temas del curso: **seguridad** (JWT, bcrypt, códigos por correo, verificación en dos pasos, OAuth con Google, permisos en tiempo de ejecución, roles), **navegación** (`native-stack`, `bottom-tabs`, `drawer`, `material-top-tabs`), **cámara y galería** (`expo-image-picker`, y `expo-camera` para leer QR), **Material Design** (paleta y componentes de Material 3, listas con `FlatList` como RecyclerView, y un botón flotante extendido que se encoge al bajar por la lista, como con CoordinatorLayout, en [`ExtendedFab.tsx`](mobile/src/components/ExtendedFab.tsx)), **base de datos** (PostgreSQL) y **gráficos e informes** (`react-native-gifted-charts`, `expo-print`). Ver [Arquitectura](#️-arquitectura).
 
 ---
 

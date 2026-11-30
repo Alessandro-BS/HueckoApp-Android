@@ -2,7 +2,8 @@ import type { Group, GroupSummary } from '@hueckoapp/shared';
 import { useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-import { EmptyState, HueckoCard, LoadState, PrimaryButton, SecondaryButton, TextField } from '../../components';
+import { EmptyState, ExtendedFab, FAB_CLEARANCE, HueckoCard, LoadState, SecondaryButton, TextField } from '../../components';
+import { useFabExtended } from '../../hooks/useFabExtended';
 import { useGroups } from '../../hooks/useGroups';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import type { TabScreen } from '../../navigation/types';
@@ -39,6 +40,7 @@ export function GroupListScreen({ navigation }: TabScreen<'Groups'>) {
   useRefreshOnFocus(reload);
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const [query, setQuery] = useState('');
+  const fab = useFabExtended();
   const visible = filterGroups(groups, query);
   const close = () => setDialog(null);
 
@@ -70,7 +72,7 @@ export function GroupListScreen({ navigation }: TabScreen<'Groups'>) {
   );
 
   return (
-    <>
+    <View style={styles.flex}>
       <FlatList
         testID="groups-list"
         style={styles.scroll}
@@ -82,6 +84,8 @@ export function GroupListScreen({ navigation }: TabScreen<'Groups'>) {
         )}
         ItemSeparatorComponent={Separator}
         keyboardShouldPersistTaps="handled"
+        onScroll={fab.onScroll}
+        scrollEventThrottle={16}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void reload()} colors={[colors.primary]} />}
         ListHeaderComponent={
           <View style={styles.header}>
@@ -89,10 +93,7 @@ export function GroupListScreen({ navigation }: TabScreen<'Groups'>) {
             <Text style={[typography.bodyMedium, styles.subtitle]}>
               Consulta a quién tienes en cada grupo y en qué franjas coincidís todos.
             </Text>
-            <View style={styles.actions}>
-              <SecondaryButton title="Unirme" icon="vpn-key" style={styles.flex} onPress={() => setDialog('join')} />
-              <PrimaryButton title="Crear grupo" icon="group-add" style={styles.flex} onPress={() => setDialog('create')} />
-            </View>
+            <SecondaryButton title="Unirme" icon="vpn-key" style={styles.join} onPress={() => setDialog('join')} />
             <View style={styles.actions}>
               <SecondaryButton title="Escanear QR" icon="qr-code-scanner" style={styles.flex} onPress={() => navigation.navigate('ScanInviteQr')} />
               <SecondaryButton title="Acercar celular" icon="nfc" style={styles.flex} onPress={() => navigation.navigate('ProximityJoin')} />
@@ -112,16 +113,18 @@ export function GroupListScreen({ navigation }: TabScreen<'Groups'>) {
         }
         ListEmptyComponent={empty}
       />
+      <ExtendedFab icon="group-add" label="Crear grupo" extended={fab.extended} onPress={() => setDialog('create')} />
       {dialog === 'create' ? <CreateGroupDialog submit={create} onDone={onCreated} onDismiss={close} /> : null}
       {dialog === 'join' ? <JoinGroupDialog submit={join} onDone={onJoined} onDismiss={close} /> : null}
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: 16, paddingVertical: 20 },
+  content: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: FAB_CLEARANCE },
+  join: { marginTop: 4 },
   header: { gap: 12, marginBottom: 12 },
   separator: { height: 12 },
   subtitle: { color: colors.onSurfaceVariant, marginTop: 6 },
