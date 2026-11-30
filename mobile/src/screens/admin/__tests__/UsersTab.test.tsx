@@ -69,3 +69,12 @@ it('los chips filtran por administradores o suspendidas (vuelven a la página 1)
   await fireEvent.press(screen.getByRole('button', { name: 'Todas' }));
   await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 1));
 });
+
+it('cambiar el filtro desde la página 2 vuelve a la página 1', async () => {
+  mocked.listAdminUsers.mockResolvedValue(page([makeUserSummary()], { total: 45 }));
+  await render(<UsersTab onOpen={jest.fn()} />);
+  await fireEvent.press(await screen.findByText('Siguiente'));
+  await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 2));
+  await fireEvent.press(screen.getByRole('button', { name: 'Suspendidas' }));
+  await waitFor(() => expect(mocked.listAdminUsers).toHaveBeenLastCalledWith('', 1, 'SUSPENDED'));
+});

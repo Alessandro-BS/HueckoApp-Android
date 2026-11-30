@@ -57,5 +57,5 @@ it('arriba, el resumen con los avisos que merecen atención', async () => {
   expect(await screen.findByText('Resumen')).toBeTruthy();
   // makeStats: 1 suspendida y 1 administrador.
   expect(screen.getByText('1 cuenta suspendida: revisa si alguna debe volver.')).toBeTruthy();
-  expect(screen.getByText('Solo hay 1 administrador: nombra otro por si pierde el acceso.')).toBeTruthy();
+  expect(screen.getByText('Solo hay 1 administrador activo: nombra otro por si pierde el acceso.')).toBeTruthy();
 });

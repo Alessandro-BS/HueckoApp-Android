@@ -591,13 +591,13 @@ Rutas para las cuentas con rol `ADMIN` (ver «Rol y estado de la cuenta»). Toda
 ### `GET /admin/stats`
 `200 AdminStats`, totales de ahora mismo:
 ```json
-{ "users": { "total": 57, "active": 55, "suspended": 2, "admins": 1 }, "groups": 12,
+{ "users": { "total": 57, "active": 55, "suspended": 2, "admins": 1, "activeAdmins": 1 }, "groups": 12,
   "proposals": { "PROPUESTO": 4, "CONFIRMADO": 9, "EN_RECOORDINACION": 1, "CANCELADO": 3 },
   "confirmedPlans": 10, "incidences": 6,
   "ai": { "calls": 40, "ok": 37, "successRate": 93,
           "byTask": [ { "task": "schedule-ocr", "calls": 20, "ok": 18, "successRate": 90, "avgDurationMs": 2400 }, … ] } }
 ```
-`admins` cuenta todas las cuentas `ADMIN` (también suspendidas). `successRate` = % entero de llamadas con respuesta válida, `null` sin llamadas. `byTask` trae siempre las 4 funciones, en el orden de `AiTask`.
+`admins` cuenta todas las cuentas `ADMIN` (también suspendidas); `activeAdmins`, solo las activas. `successRate` = % entero de llamadas con respuesta válida, `null` sin llamadas. `byTask` trae siempre las 4 funciones, en el orden de `AiTask`.
 
 ### `GET /admin/stats/timeseries?from=&to=&bucket=week`
 `bucket` ∈ `day | week` (por defecto `week`). `200 Timeseries`: `{ from, to, bucket, points: [ { start, registrations, groupsCreated, proposalsCreated, aiCalls } ] }`, con `from`/`to` = los días pedidos y un punto por tramo que toca el periodo, **también los vacíos** (el primero puede empezar antes de `from`, en su lunes).
