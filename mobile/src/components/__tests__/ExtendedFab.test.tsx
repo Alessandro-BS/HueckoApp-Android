@@ -6,6 +6,7 @@ it('extendido muestra icono y texto; al pulsar ejecuta la acción', async () => 
   const onPress = jest.fn();
   await render(<ExtendedFab icon="add" label="Crear grupo" extended onPress={onPress} />);
   expect(screen.getByText('Crear grupo')).toBeTruthy();
+  expect(onPress).not.toHaveBeenCalled(); // solo al pulsar, no al dibujarse
   await fireEvent.press(screen.getByRole('button', { name: 'Crear grupo' }));
   expect(onPress).toHaveBeenCalled();
 });
