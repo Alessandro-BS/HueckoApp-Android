@@ -109,3 +109,9 @@ describe('Continuar con Google', () => {
     expect(await screen.findByText('Ese correo ya está vinculado a otra cuenta de Google.')).toBeTruthy();
   });
 });
+
+it('muestra el logo de HueckoApp con un componente Image', async () => {
+  await render(<LoginScreen navigation={navigation} route={{} as any} />);
+  const logo = screen.getByLabelText('Logo de HueckoApp');
+  expect(logo.type).toBe('Image');
+});

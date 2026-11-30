@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInput } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { errorMessage } from '../../api/client';
@@ -73,9 +73,12 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<AuthStackPara
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.brandRow}>
-            <View style={styles.brandMark}>
-              <Text style={styles.brandLetter}>H</Text>
-            </View>
+            <Image
+              source={require('../../../assets/icon.png')}
+              style={styles.brandMark}
+              accessibilityRole="image"
+              accessibilityLabel="Logo de HueckoApp"
+            />
             <View style={styles.flex}>
               <Text style={[typography.headlineMedium, { color: colors.onSurface }]}>Huecko</Text>
               <Text style={[typography.bodySmall, { color: colors.onSurfaceVariant }]}>
@@ -174,8 +177,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 32 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  brandMark: { width: 52, height: 52, borderRadius: radius.xxl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  brandLetter: { fontSize: 26, fontWeight: '700', color: colors.onPrimary },
+  brandMark: { width: 52, height: 52, borderRadius: radius.xxl },
   card: {
     padding: 24,
     borderRadius: radius.card,
