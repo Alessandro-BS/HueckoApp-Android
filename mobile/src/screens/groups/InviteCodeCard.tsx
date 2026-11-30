@@ -1,11 +1,14 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, typography } from '../../theme';
 import { showToast } from '../../utils/toast';
+import { InviteQrSheet } from './InviteQrSheet';
 
 export function InviteCodeCard({ code }: { code: string }) {
+  const [qr, setQr] = useState(false);
   const copy = async () => {
     await Clipboard.setStringAsync(code);
     showToast(`Código ${code} copiado.`);
@@ -21,6 +24,11 @@ export function InviteCodeCard({ code }: { code: string }) {
         <MaterialIcons name="content-copy" size={18} color={colors.primary} />
         <Text style={[typography.labelLarge, { color: colors.primary }]}>Copiar</Text>
       </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Ver QR del código de invitación" onPress={() => setQr(true)} style={styles.copy}>
+        <MaterialIcons name="qr-code-2" size={18} color={colors.primary} />
+        <Text style={[typography.labelLarge, { color: colors.primary }]}>QR</Text>
+      </Pressable>
+      {qr ? <InviteQrSheet code={code} onDismiss={() => setQr(false)} /> : null}
     </View>
   );
 }

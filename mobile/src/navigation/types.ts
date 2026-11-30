@@ -36,6 +36,7 @@ export type AppStackParamList = {
   GroupDetail: { groupId: string; name: string };
   ProximityInvite: { groupId: string; name: string };
   ProximityJoin: undefined;
+  ScanInviteQr: undefined;
   // `prefill`: borrador o idea de Huecko IA que abre el formulario ya rellenado.
   CreateProposal: { groupId: string; groupName: string; prefill?: ProposalPrefill };
   Voting: { proposalId: string };

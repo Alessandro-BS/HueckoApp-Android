@@ -69,6 +69,7 @@ Cada requisito, para qué lo usa la app, dónde está en el código y **cómo mo
 | 🌐 **Retrofit** (equivalente en React Native) | Hablar con la API REST con un cliente tipado | **axios**: instancia con URL base e interceptores (token y errores) en [`client.ts`](mobile/src/api/client.ts) y una función tipada por endpoint en [`src/api/`](mobile/src/api/), como una interfaz de Retrofit | Mostrar `client.ts` y, por ejemplo, [`groups.ts`](mobile/src/api/groups.ts): cada función es un endpoint |
 | 🌐 **Volley** (equivalente en React Native) | Cola de peticiones, caché y **reintentos** cuando el servidor tarda en despertar | **TanStack Query** (`@tanstack/react-query`) en [`queryClient.ts`](mobile/src/api/queryClient.ts) y [`useApiQuery`](mobile/src/hooks/useApiQuery.ts), usado en Inicio, Grupos, Planes y Disponibilidad. Sin respuesta o con un 5xx reintenta 3 veces (2 s, 4 s, 8 s) | Abrir la app con Render dormido (más de 15 min sin uso): Inicio muestra «cargando» unos segundos y luego los datos, **sin error**, porque reintenta solo. Al volver a un grupo, se pinta al instante desde la caché |
 | 📷 **Cámara del dispositivo** | Fotografiar el horario para leerlo con Huecko IA | `launchCameraAsync` con su permiso en [`scheduleImage.ts`](mobile/src/utils/scheduleImage.ts) (`expo-image-picker`; permiso en [`app.json`](mobile/app.json)) | **Horario → Escanear → Cámara**, fotografiar un horario y revisar los bloques que leyó la IA |
+| 🔳 **Escanear QR con la cámara** | Unirse a un grupo apuntando al QR que muestra un miembro | `CameraView` con `barcodeScannerSettings` en [`ScanInviteQrScreen.tsx`](mobile/src/screens/groups/ScanInviteQrScreen.tsx) (`expo-camera`; el QR se dibuja con `react-native-qrcode-svg`) | **Grupo → QR** en un celular y **Mis grupos → Escanear QR** en el otro |
 | 📡 **Sensor de proximidad** | **Unirse a un grupo acercando el celular** (ver abajo) | `expo-sensors` no lo trae: **módulo nativo propio en Kotlin** (Expo Modules + `SensorManager`) en [`mobile/modules/proximity/`](mobile/modules/proximity/), usado por [`useProximity`](mobile/src/hooks/useProximity.ts) | Con dos celulares: uno en **Grupo → Agregar personas → Acercar para invitar**, el otro en **Grupos → Unirse acercando**; juntarlos pantalla con pantalla |
 | 🌀 **Giroscopio** | Evitar falsos positivos: solo se une si los dos celulares están **quietos** al juntarse | `expo-sensors` (`Gyroscope`) en [`useStillness`](mobile/src/hooks/useStillness.ts) | Repetir la prueba anterior **moviendo** el celular: no dispara. Al dejarlo quieto, une |
 | 🔔 **Notificaciones push** | Avisar de lo que pasa en el grupo aunque la app esté cerrada | `expo-notifications` + Firebase Cloud Messaging (registro en [`registration.ts`](mobile/src/notifications/registration.ts)); el servidor las envía por la Expo Push API ([`backend/src/notifications/`](backend/src/notifications/)) | Cerrar la app en un celular y crear una propuesta desde el otro: llega el aviso; al tocarlo se abre la votación |
@@ -128,7 +129,7 @@ El sensor de proximidad detecta que hay algo a ~5 cm de la pantalla, pero no **q
 
 </details>
 
-> 🎓 Además se aplican otros temas del curso: **seguridad** (JWT, bcrypt, códigos por correo, verificación en dos pasos, OAuth con Google, permisos en tiempo de ejecución, roles), **navegación** (`native-stack`, `bottom-tabs`, `drawer`, `material-top-tabs`), **cámara y galería** (`expo-image-picker`), **base de datos** (PostgreSQL) y **gráficos e informes** (`react-native-gifted-charts`, `expo-print`). Ver [Arquitectura](#️-arquitectura).
+> 🎓 Además se aplican otros temas del curso: **seguridad** (JWT, bcrypt, códigos por correo, verificación en dos pasos, OAuth con Google, permisos en tiempo de ejecución, roles), **navegación** (`native-stack`, `bottom-tabs`, `drawer`, `material-top-tabs`), **cámara y galería** (`expo-image-picker`, y `expo-camera` para leer QR), **base de datos** (PostgreSQL) y **gráficos e informes** (`react-native-gifted-charts`, `expo-print`). Ver [Arquitectura](#️-arquitectura).
 
 ---
 
@@ -207,6 +208,7 @@ Con dos cuentas (en dos celulares, o cerrando sesión y entrando con la otra), r
 | ☐ | Prueba | Qué hacer | Qué debería pasar | ¿Qué demuestra? |
 |---|---|---|---|---|
 | ☐ | 📷 Horario con la cámara | **Horario → Escanear → Cámara**, fotografía un horario | La IA lee los bloques; los revisas y tocas **Añadir a mi horario** | Cámara + Huecko IA |
+| ☐ | 🔳 Unirse con QR | Un miembro abre **Grupo → QR**; el otro toca **Mis grupos → Escanear QR** y apunta | Entra al grupo sin teclear el código | Cámara (`expo-camera`) |
 | ☐ | 👥 Grupo con código | **Grupos → Crear grupo**; la otra cuenta usa **Unirme** con el código | Los dos aparecen en **Miembros** | API REST |
 | ☐ | 📡 Unirse acercando | Celular A: **Grupo → Agregar personas → Acercar para invitar**. Celular B: **Grupos → Unirse acercando**. Junta las pantallas | B entra al grupo y **los dos vibran** | Sensor de proximidad (módulo nativo) |
 | ☐ | 🌀 Giroscopio | Repite la prueba anterior **moviendo** un celular | No une mientras se mueve; al quedarse quietos, sí | Giroscopio |
@@ -631,7 +633,7 @@ Dentro de `mobile/`: `npx expo install <paquete>` para agregar librerías compat
 | 🏷️ **v1.0.0** | ✅ Publicada | App nativa en Kotlin + Jetpack Compose ([`legacy-android/`](legacy-android/)) |
 | 🏷️ **v2.0.0** | ✅ Publicada | App Expo + backend Express + PostgreSQL + Huecko IA + administración + Async Storage |
 | 🏷️ **v3.0.0** | ✅ Esta versión | **APK** con EAS Build, backend en Render + Neon, TanStack Query, unirse acercando el celular (proximidad + giroscopio), notificaciones push, cuentas con código por correo, 2FA y Google, franjas con fecha, votación exprés y varios organizadores. Configuración fuera del código: [🧰 puesta en marcha](docs/puesta-en-marcha.md) |
-| 💡 Ideas | 🔜 Después | Gestión del grupo (expulsar, regenerar el código, QR), editar el perfil con foto, «Llegué» el día del plan, álbum del plan, reportes revisados por un administrador y actualización en tiempo real |
+| 💡 Ideas | 🔜 Después | Gestión del grupo (expulsar, regenerar el código), editar el perfil con foto, «Llegué» el día del plan, álbum del plan, reportes revisados por un administrador y actualización en tiempo real |
 
 **🔜 Pendientes conocidos**
 
