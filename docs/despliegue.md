@@ -25,6 +25,7 @@
 
    - `make-admin` solo abre una base que ya tenga el esquema **en la misma versión que tu copia del código**. No la migra (eso lo hace el servidor desplegado al arrancar), así que despliega antes y usa el mismo commit.
    - 🚫 La semilla es solo para desarrollo: si `DATABASE_URL` no apunta a esta máquina, se niega a escribir (salvo con `-- --allow-remote`, para una base de pruebas), porque crea cuentas con contraseña conocida, una de ellas ADMIN.
+   - 📊 Para que el panel de Administración tenga qué mostrar, `demo-admin` sí se puede usar en producción, de la misma forma: `$env:DATABASE_URL='postgresql://…'; npm run demo-admin -w backend; Remove-Item Env:DATABASE_URL`. Sus cuentas no pueden iniciar sesión (`@demo.invalid`, sin contraseña), no envía avisos y `-- --clear` la quita entera.
 6. 🧪 **Antes de desplegar en Render**, arranca el servidor una vez contra un proyecto Neon de pruebas (con su `DATABASE_URL` real) y comprueba salud, inicio de sesión, Inicio y `make-admin`. Los tests no usan red, así que Neon no se prueba automáticamente.
 
 ---

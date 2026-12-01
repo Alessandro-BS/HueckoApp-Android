@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx src/db/seed.ts",
-    "make-admin": "tsx src/admin/make-admin.ts"
+    "make-admin": "tsx src/admin/make-admin.ts",
+    "demo-admin": "tsx src/admin/admin-demo.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.8",
