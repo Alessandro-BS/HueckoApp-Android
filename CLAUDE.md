@@ -35,5 +35,5 @@ Expo cambia mucho entre SDKs: no confíes en lo que recuerdas. Mira la versión 
 - `src/app.ts` crea la app sin abrir puerto (así se prueba con Supertest); `src/index.ts` la levanta.
 - Errores con `ApiError(status, code, message)`; el middleware los devuelve con la forma `{ error: { code, message, details } }` del contrato.
 - Validación de entradas y del entorno con zod.
-- Base de datos PostgreSQL: Neon en producción (`DATABASE_URL`, driver `pg`) y PGlite en desarrollo y tests (sin instalar nada; un solo proceso, detén el servidor antes de `seed`/`make-admin`). Ambos van detrás de la interfaz `Db` de `src/db/db.ts`, con SQL parametrizado (`$1`).
+- Base de datos PostgreSQL: Neon en producción (`DATABASE_URL`, driver `pg`) y PGlite en desarrollo y tests (sin instalar nada; un solo proceso, detén el servidor antes de `seed`/`make-admin`/`demo-admin`). Ambos van detrás de la interfaz `Db` de `src/db/db.ts`, con SQL parametrizado (`$1`).
 - Tests con Vitest en `backend/test/`.

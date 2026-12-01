@@ -541,6 +541,8 @@ npm run make-admin -w backend -- correo@ejemplo.com --revoke   # ➖ quitarlo
 
 > 💡 Mientras tenga el rol, esa cuenta deja de ver Inicio, Horario y Grupos. Usa una cuenta aparte para administrar.
 
+📊 **Muestra para el panel:** si la base está casi vacía, `npm run demo-admin -w backend` crea 24 usuarios, 6 grupos, propuestas, votos, incidencias y llamadas a la IA repartidos en el último mes, para que Estadísticas, Informes, Usuarios y Grupos tengan qué mostrar. Nadie puede entrar con esas cuentas (correos `@demo.invalid`, sin contraseña). Repetirlo la renueva con fechas de hoy, y `npm run demo-admin -w backend -- --clear` la quita sin tocar los datos reales.
+
 ---
 
 ## ⚙️ Configuración
@@ -615,6 +617,7 @@ npm test
 | `npm run typecheck` | 🔎 Revisar tipos |
 | `npm run seed -w backend` | 🌱 Datos de ejemplo (con el servidor detenido) |
 | `npm run make-admin -w backend -- <correo> [--revoke]` | 🛡️ Dar o quitar el rol de administrador |
+| `npm run demo-admin -w backend [-- --clear]` | 📊 Crear (o quitar) la muestra del panel de Administración |
 | `npm run build -w backend` | 🏗️ Compilar el backend a JavaScript |
 
 Dentro de `mobile/`: `npx expo install <paquete>` para agregar librerías compatibles con el SDK (**no uses `npm install`** para librerías nativas) y `npx expo-doctor` para diagnosticar dependencias.
